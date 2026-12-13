@@ -1,8 +1,8 @@
 # Historical Political Map V2 — development plan
 
-**Phase 4 · 13 December 2026 · Annual navigation and playback complete**
+**Phase 5 · 13 December 2026 · Expanded historical coverage and settlement layers complete**
 
-Base commit `65c21f1` on `develop`. Local branch `feature/historical-map-v2`. The initial investigation below describes the pre-V2 checkout. See the [physical map](#phase-2-results), [political pilot](#phase-3-results) and [timeline](#phase-4-results) for the implemented scope. No deployment.
+Base commit `65c21f1` on `develop`. Local branch `feature/historical-map-v2`. The initial investigation below describes the pre-V2 checkout. See the [physical map](#phase-2-results), [political pilot](#phase-3-results), [timeline](#phase-4-results) and [expanded release](#phase-5-results) for the implemented scope. No deployment.
 
 ## Decision and feasibility
 
@@ -10,7 +10,7 @@ Build a separate, lazy-loaded `/historical-map-v2` page. Use React for state and
 
 All **1,230 years** are selectable. The evidence supports a much smaller number of distinct political reconstructions. For example, a single Cliopatria Republic record spans 500–338 BC, across several expected changes. Its Roman Kingdom series begins in 750 BC. Even a detailed source for a conquest may establish a change of government without locating the frontier. Show dated evidence, explicitly bounded reconstructions and unknowns side by side. Do not tween borders, extend isolated snapshots indefinitely or turn V1 artwork into geometry.
 
-**Next decision** — review playback from `/historical-map-v2?year=-31` and decide whether to begin Phase 5. Territorial evidence still covers 31–28 BC only.
+**Next decision** — review the provincial lines at `/historical-map-v2?year=200` and the transitions at 270–274 and 395 AD before Phase 6. The atlas remains experimental.
 
 [Baseline](#baseline-on-the-existing-checkout) · [Datasets](#2-dataset-investigation) · [Architecture](#3-architecture-decisions) · [Data model](#4-data-contracts-and-chronology) · [Rendering](#5-geography-ingestion-and-presentation) · [Testing](#6-verification-and-historical-checks) · [Roadmap](#7-implementation-roadmap) · [Contributing](#8-contributor-workflow-and-remaining-risks)
 
@@ -306,13 +306,47 @@ On a 1440 × 1000 viewport, 80 synthetic range inputs cycling through 32–26 BC
 
 **Rollback** — revert `a7969f3` then `5f5ea38` to restore the fixed 30 BC page and retain the Phase 3 data and resolver.
 
-### Phase 5 — historical coverage, provinces, neighbors and cities
+### Phase 5 — historical coverage, provinces, neighbors and cities · complete
 
 - **Files and dependencies** — dated data collections, place and article adapters, province, city, event and label layers, evidence reports and fixtures. Use reviewed political releases, Pleiades subsets and separately cleared province data. No required backend change.
 - **Work** — review in successive regional batches. Start with Latium, Veii, Latin and Samnite wars and Italy. Continue through the Punic Wars, Hispania, Africa, Macedonia, Greece, Anatolia, Syria, Gaul, Egypt, Augustan expansion, Britannia, Dacia and Trajan/Hadrian. Follow with third-century fragmentation, Gallic and Palmyrene states, Aurelian, Dacian withdrawal, Tetrarchy, imperial courts and migrations through 476.
 - **Neighbors** — prioritize Etruscan, Italic, Greek, Celtic and Germanic communities without hard cultural borders. Review Carthage, Macedon, Achaemenids, Alexander, Seleucids, Ptolemies, Numidia, Pontus, Parthians, Sasanians and Dacians. Cover Goths, Huns, Vandals, Visigoths, Franks and Burgundians where evidence permits.
 - **Checks and acceptance** — validate each batch, dated name and shape versions, coordinates, link targets, spatial conflicts, source rights and applicable reference checks. Manually compare representative years before and after each change. Require a reviewed coverage and omissions report per era. No placeholder records or clickable provinces inferred from lines alone.
 - **Limits and rollback** — specialist review and licensing constrain scope. Roll back a batch and its manifest, retaining older validated releases.
+
+#### Phase 5 results
+
+The [expanded atlas](../react-frontend/public/atlas/political-v2/manifest.json) replaces the four-year pilot in V2. It opens at 30 BC and keeps all annual controls. **Jump to an event** selects one of 50 dated entries. Sixteen entries link to 13 distinct existing articles. Rings identify related sites, including places connected with an event away from the battlefield. The settlement index lists every active place with a gazetteer link, position, display window and contributor credit. Gold diamonds mark selected reference sites for provinces. A dashed outline in 117 AD illustrates campaign reach.
+
+The release contains 373 geometries, 383 dated territorial assignments, 26 political entities, 33 settlement or site records from 32 Pleiades records, 13 province versions, three independent city-control records and one client relationship. The [build procedure](../react-frontend/scripts/atlas/README.md#expanded-release-phase-5) explains attribution, adaptation and validation. Each region and period needs its own review. The [coverage counts](../react-frontend/public/atlas/political-v2/coverage.json) measure the presence of at least one active record anywhere in the atlas. **No year has been certified as geographically complete.** Repeated source frames do not establish annual change.
+
+| Period | Years with at least one outline | Years with named provinces | Event years | Evidence and omissions |
+| --- | ---: | ---: | ---: | --- |
+| 754–510 BC | 245 | 0 | 2 | Rome is a settlement. Early Cliopatria polygons miss the city and contain Veii. Use selected near-eastern kingdoms, Carthage and sites for regional context. No Etruscan national border. |
+| 509–28 BC | 482 | 184 | 21 | Veii, Latin and Samnite conflicts, the Punic settlements, Hispania, Africa, Macedonia, Anatolia, Syria, Gaul and Egypt. The first Roman sphere appears in 338 BC. Campaigns, allies and direct government often share an outline. No unified Greek, Italic or Celtic frontier. |
+| 27 BC–234 AD | 261 | 261 | 9 | Augustan changes, Britain, Dacia, Arabia, the eastern campaigns and selected administrations. The post-invasion British frame overstates first-year control. AD 200 is the only dated boundary-line snapshot. |
+| 235–283 AD | 49 | 49 | 6 | Separate Gallic and Palmyrene governments, approximate Dacian withdrawal, reconquests. The Gallic frame omits changing claims in Hispania. |
+| 284–394 AD | 111 | 1 | 4 | Diocletian, the Tetrarchy, Constantinople and Adrianople. The Tetrarchy shares one territorial sphere. No reconstruction of the changing dioceses or Gothic cultural boundaries. |
+| 395–476 AD | 82 | 0 | 8 | Two imperial courts, Visigoths, Vandals, Burgundians and Franks. Raids and foederati make political edges uncertain. The Huns appear through events. Italy after the deposition and the extent of Nepos’s claims remain unassigned. |
+
+**Review decisions**
+
+- [Cliopatria](https://doi.org/10.5281/zenodo.24518977) provides approximate outlines under CC BY 4.0. [Source rules](../react-frontend/scripts/atlas/polities.json) and [review exceptions](../react-frontend/scripts/atlas/expand.py) preserve the distinction between an original shape and the year assigned to it. Two source endpoints at zero are retained in provenance and clipped to 1 BC for display. Other source gaps stay open. Article prose is original. See the [chronology and sources](../react-frontend/scripts/atlas/history.json).
+- Apply the next source frames at the Latin settlement, the 241 BC peace in Sicily and the 146 BC African settlement. Sample the western Sicilian change at 12.55° E, 37.83° N while checking Syracuse separately. Preserve the Egyptian review above. Geography is too coarse to infer control of coastal city points.
+- Compare [AWMC’s 117 AD extent](https://github.com/AWMC/geodata/tree/7ecf8bccea2efe1e1e9df2daf6001942de73fb87/Cultural-Data/political_shading/roman_empire_ce_117_extent) separately. Of 112 parts one was invalid in GEOS. The comparison and Cliopatria’s campaign outline both include the Dacian sample at 22.8° E, 45.52° N and differ near Ctesiphon at 44.58° E, 33.09° N. Only the Cliopatria reference includes that point. Pair the reduced 127 AD Roman and Parthian frames for 117–126 as a low-confidence proxy following [Hadrian’s withdrawal](https://resources.metmuseum.org/resources/metpublications/pdf/The_World_between_Empires_Art_and_Identity_in_the_Ancient_Middle_East.pdf#page=19). The solid layer cannot date each withdrawal. Use a similar reduced pair for 166–183 after the sack of Ctesiphon.
+- In the third century combine the central and eastern command outlines before Zenobia’s expansion. Use the earlier eastern outline as a proxy for 270–271. From 271 omit northern Dacia, subtract the eastern frame and exclude rounding slivers along the Sasanian frontier. Restore eastern lands in 272 and join the Gallic frame to the center in 274. These are editorial combinations with explicit limits.
+- Record Carthage’s capture at the city level in 439. Exclude the central Italian raid polygon from the Vandal frame for 455–457. The Burgundian 443–450 source lies inside the western frame, so the separate fill starts in 451. The appearance of a separate fill is not a founding date. The last year keeps the eastern administration.
+- [Pleiades](https://github.com/isawnyu/pleiades.datasets/releases/tag/v4.1) supplies credited positions under CC BY 3.0. Historical names and dates are editorial display windows. [AWMC’s unchanged AD 200 linework](../react-frontend/public/atlas/awmc-200/README.md) is available separately under ODbL 1.0, with its original license and source credit. The renderer omits one empty feature. No automatic polygonization, projection-based assignment of city ownership, or extrapolation to neighboring years. Review data rights and historical choices with specialists before public rollout.
+
+**Verification and measurements**
+
+Two builds produced SHA-256 `c1e59034d3f0f2b126d97b2a71faa01753412c4813319e8ebf14ccb77cb0267e`. GEOS checked 983 pairs of concurrent outlines. The [tests](../react-frontend/tests/atlas/coverage.test.js) check dates, geometry, reference points, control, name changes, campaign separation, article validation and malformed data. Both Node scripts, 47 atlas tests, lint, production build and three Maven tests passed. No backend code, V1 route, home link or dependency changed.
+
+Local headless Chrome 158 at 1440 × 1000 and emulated 390 × 844 checked event selection, province timing, city credits, playback, stable geography and retry of both historical layers. All linked articles returned titles and Markdown from the local Spring Boot service. Checked article navigation and Back, all ten V1 stages, lightbox dismissal and no atlas requests on home. No physical phone, deployment or cross-browser testing.
+
+The new political file is 3,824,267 bytes (269,117 gzip). Independent linework is 226,326 bytes (61,516 gzip). The V2 route is 20.26 kB JS and 3.71 kB CSS gzip. Main JS is 146.68 kB gzip. The three GeoJSON files load once per release on V2. Political paths are projected and cached on first use. Against the uncompressed local preview, the second frame after settlement insertion in 200 AD took 723 ms desktop and 652 ms mobile. For 80 repeated seeks across AD 187–216, p95 to the second animation frame was 34.5 and 34.3 ms respectively. These are local observations. Revisit the original 16 kB JS review threshold and measure actual network compression during Phase 6.
+
+**Rollback** — revert `024f375` to restore the annual timeline with the Phase 3 pilot. Revert `da62be5` afterwards to remove the expanded release and its processing inputs. Retain the physical and pilot assets.
 
 ### Phase 6 — styling, interaction and performance
 
