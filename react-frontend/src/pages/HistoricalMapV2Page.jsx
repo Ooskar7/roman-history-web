@@ -1,21 +1,28 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import AtlasMap from "../components/HistoricalMapV2/AtlasMap";
-import usePhysicalMap from "../hooks/usePhysicalMap";
+import { AtlasPanel, Evidence } from "../components/HistoricalMapV2/AtlasPanel";
+import useAtlasResource from "../hooks/useAtlasResource";
+import { loadPhysicalMap } from "../utils/atlas/physicalMap";
+import { loadPoliticalMap } from "../utils/atlas/politicalMap";
+import { resolveState } from "../utils/atlas/resolveState";
 import "../components/HistoricalMapV2/atlas.css";
 
 function AtlasTitle() {
   return (
     <>
-      <span className="atlas-kicker">Physical atlas</span>
+      <span className="atlas-kicker">Historical atlas</span>
       The Roman World
     </>
   );
 }
 
-export default function HistoricalMapV2Page() {
-  const { status, map, retry } = usePhysicalMap();
+export default function HistoricalMapV2Page({ year = -30 }) {
+  const { status, data: map, retry } = useAtlasResource(loadPhysicalMap);
+  const politics = useAtlasResource(loadPoliticalMap);
+  const state = useMemo(() => politics.data && resolveState(politics.data.atlas, year), [politics.data, year]);
+  const credit = politics.data?.atlas.credit;
   const [fit, setFit] = useState(false);
   const viewport = useRef(null);
 
@@ -42,48 +49,64 @@ export default function HistoricalMapV2Page() {
           </Link>
         </nav>
 
-        <figure>
-          {map && (
-            <div className="atlas-mobile">
-              <span>{fit ? "Full extent" : "Scroll sideways to explore"}</span>
-              <button type="button" onClick={() => setFit(!fit)}>
-                {fit ? "Show detail" : "Fit map"}
-              </button>
+        <div className="atlas-layout">
+          <figure>
+            {map && (
+              <div className="atlas-mobile">
+                <span>{state && <strong>{state.label} · </strong>}{fit ? "Full extent" : "Scroll sideways"}</span>
+                <button type="button" onClick={() => setFit(!fit)}>
+                  {fit ? "Show detail" : "Fit map"}
+                </button>
+              </div>
+            )}
+            <div
+              className="atlas-frame"
+              aria-busy={status === "loading"}
+              ref={viewport}
+              role="region"
+              aria-label="Atlas map"
+              tabIndex={0}
+            >
+              <div className={map && !fit ? "atlas-sheet atlas-detail" : "atlas-sheet"}>
+                {status === "loading" && <p role="status">Drawing the physical map…</p>}
+                {status === "error" && (
+                  <div role="alert">
+                    <p>The geographical data could not be loaded.</p>
+                    <button type="button" onClick={retry}>Try again</button>
+                  </div>
+                )}
+                {map && <AtlasMap map={map} state={state} paths={politics.data?.paths} />}
+              </div>
+            </div>
+            <figcaption>
+              <ul aria-label="Map legend">
+                <li><span className="atlas-land" />Unshaded land</li>
+                <li><span className="atlas-water" />Seas and lakes</li>
+                <li>
+                  <svg viewBox="0 0 26 12" aria-hidden="true">
+                    <path d="M1 10C7 -8 16 21 25 2" />
+                  </svg>
+                  Rivers
+                </li>
+              </ul>
+              <span>
+                <a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/">Natural Earth</a>
+                {credit && state.territories.length > 0 && (
+                  <> · <a href={credit.url}>{credit.title}</a> (<a href={credit.licenseUrl}>{credit.license}</a>)</>
+                )}
+              </span>
+            </figcaption>
+          </figure>
+          {politics.status === "loading" && <p role="status">Loading territorial evidence…</p>}
+          {politics.status === "error" && (
+            <div className="atlas-panel" role="alert">
+              <p>The historical layer could not be loaded.</p>
+              <button type="button" onClick={politics.retry}>Retry historical layer</button>
             </div>
           )}
-          <div
-            className="atlas-frame"
-            aria-busy={status === "loading"}
-            ref={viewport}
-            role="region"
-            aria-label="Physical map"
-            tabIndex={0}
-          >
-            <div className={map && !fit ? "atlas-sheet atlas-detail" : "atlas-sheet"}>
-              {status === "loading" && <p role="status">Drawing the physical map…</p>}
-              {status === "error" && (
-                <div role="alert">
-                  <p>The geographical data could not be loaded.</p>
-                  <button type="button" onClick={retry}>Try again</button>
-                </div>
-              )}
-              {map && <AtlasMap map={map} />}
-            </div>
-          </div>
-          <figcaption>
-            <ul aria-label="Map legend">
-              <li><span className="atlas-land" />Land</li>
-              <li><span className="atlas-water" />Seas and lakes</li>
-              <li>
-                <svg viewBox="0 0 26 12" aria-hidden="true">
-                  <path d="M1 10C7 -8 16 21 25 2" />
-                </svg>
-                Rivers
-              </li>
-            </ul>
-            <span>Made with <a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/">Natural Earth</a></span>
-          </figcaption>
-        </figure>
+          {state && <AtlasPanel state={state} />}
+        </div>
+        {state && <Evidence state={state} />}
         <p className="atlas-note">
           This preview uses modern physical geography. Coastlines, lakes and rivers may differ from those in antiquity.
         </p>

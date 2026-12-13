@@ -1,3 +1,4 @@
+import PoliticalLayer from "./PoliticalLayer";
 import { memo } from "react";
 import { graticule, HEIGHT, WIDTH } from "../../utils/atlas/projection";
 
@@ -43,7 +44,7 @@ function SeaLabel({ sea }) {
   );
 }
 
-const AtlasMap = memo(function AtlasMap({ map }) {
+const AtlasMap = memo(function AtlasMap({ map, state, paths }) {
   return (
     <svg
       className="atlas-map"
@@ -51,11 +52,13 @@ const AtlasMap = memo(function AtlasMap({ map }) {
       role="img"
       aria-labelledby="atlas-title atlas-description"
     >
-      <title id="atlas-title">Physical geography of the Roman world</title>
+      <title id="atlas-title">{state ? `Political map of the Roman world at the end of ${state.label}` : "Physical geography of the Roman world"}</title>
       <desc id="atlas-description">
         The Mediterranean basin, from Ireland and the Iberian Peninsula to the
         Caspian Sea and Persia, with North Africa, the Nile and the Near East.
-        The map shows modern coastlines, rivers and lakes without political borders.
+        {state?.territories.length
+          ? "Approximate historical territories on modern geography. See the political legend for control and relationships."
+          : "The map shows modern coastlines, rivers and lakes without political borders."}
       </desc>
       <defs>
         <radialGradient id="atlas-ocean">
@@ -77,6 +80,7 @@ const AtlasMap = memo(function AtlasMap({ map }) {
         <use href="#atlas-land" fill="url(#atlas-paper)" stroke="#785535" strokeWidth="1.1" />
       </g>
       <path d={graticule} fill="none" stroke="#624722" opacity=".28" strokeWidth=".8" strokeDasharray="3 4" />
+      {state && <PoliticalLayer state={state} paths={paths} />}
       <g fill="none" stroke="#427e89" strokeLinecap="round" strokeLinejoin="round">
         <path d={map.rivers} clipPath="url(#atlas-shore)" strokeWidth="1.1" />
         <path d={map.lakes} fill="#7fb5ad" strokeWidth=".8" />

@@ -1,18 +1,17 @@
 import { useEffect, useState } from "react";
-import { loadPhysicalMap } from "../utils/atlas/physicalMap";
 
-export default function usePhysicalMap() {
+export default function useAtlasResource(load) {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState({ status: "loading" });
 
   useEffect(() => {
     let active = true;
-    loadPhysicalMap().then(
-      (map) => { if (active) setState({ status: "ready", map }); },
+    load().then(
+      (data) => { if (active) setState({ status: "ready", data }); },
       () => { if (active) setState({ status: "error" }); },
     );
     return () => { active = false; };
-  }, [attempt]);
+  }, [attempt, load]);
 
   function retry() {
     setState({ status: "loading" });

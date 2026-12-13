@@ -6,6 +6,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import App from "../../src/App";
 
 const asset = "/atlas/physical-v1/base.geojson";
+const territories = "/atlas/political-v1/territories.geojson";
 
 afterEach(() => {
   cleanup();
@@ -14,27 +15,32 @@ afterEach(() => {
 
 test("V2 shares the load, handles failures, retries and preserves the SVG on layout changes", async () => {
   const pending = Promise.withResolvers();
-  const request = vi.fn()
+  const physical = vi.fn()
     .mockReturnValueOnce(pending.promise)
     .mockResolvedValueOnce(new Response("<html></html>", { headers: { "Content-Type": "text/html" } }))
     .mockResolvedValueOnce(new Response("{}", { headers: { "Content-Type": "application/json" } }))
     .mockResolvedValueOnce(new Response(readFileSync(`public${asset}`), {
       headers: { "Content-Type": "application/geo+json" },
     }));
+  const request = vi.fn((url) => url === asset ? physical() : Promise.resolve(
+    new Response(readFileSync(`public${url}`), { headers: { "Content-Type": "application/geo+json" } })
+  ));
   vi.stubGlobal("fetch", request);
   window.history.replaceState({}, "", "/historical-map-v2");
   render(<StrictMode><App /></StrictMode>);
   await screen.findByText("Drawing the physical map…");
-  expect(request).toHaveBeenCalledExactlyOnceWith(asset);
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(request).toHaveBeenCalledWith(asset);
+  expect(request).toHaveBeenCalledWith(territories);
   pending.resolve(new Response(null, { status: 503 }));
   for (let count = 1; count <= 3; count++) {
     await screen.findByRole("alert");
-    expect(request).toHaveBeenCalledTimes(count);
+    expect(physical).toHaveBeenCalledTimes(count);
     expect(screen.getByRole("link", { name: "Historical Political Map" }).getAttribute("href")).toBe("/historical-map");
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   }
 
-  const svg = await screen.findByRole("img", { name: /Physical geography/ });
+  const svg = await screen.findByRole("img", { name: /Political map.*30 BC/ });
   const land = svg.querySelector("#atlas-land");
   const path = land.getAttribute("d");
   expect(path).toMatch(/^M/);
@@ -42,7 +48,7 @@ test("V2 shares the load, handles failures, retries and preserves the SVG on lay
   expect(screen.getByRole("button", { name: "Show detail" })).toBeTruthy();
   expect(svg.querySelector("#atlas-land")).toBe(land);
   expect(land.getAttribute("d")).toBe(path);
-  expect(request).toHaveBeenCalledTimes(4);
+  expect(request).toHaveBeenCalledTimes(5);
 
   fireEvent.click(screen.getByRole("link", { name: "Historical Political Map" }));
   expect(screen.getByRole("slider").value).toBe("0");
