@@ -1,8 +1,8 @@
 # Historical Political Map V2 — development plan
 
-**Phase 1 · 13 December 2026 · Research and design only**
+**Phase 2 · 13 December 2026 · Physical map proof of concept complete**
 
-Base commit `65c21f1` on `develop`. Local branch `feature/historical-map-v2`. Phase 2 requires approval. No application changes, new packages, data imports or deployment.
+Base commit `65c21f1` on `develop`. Local branch `feature/historical-map-v2`. The initial investigation below describes the pre-V2 checkout. See the [Phase 2 results](#phase-2-results) for the implemented scope. No deployment.
 
 ## Decision and feasibility
 
@@ -10,7 +10,7 @@ Build a separate, lazy-loaded `/historical-map-v2` page. Use React for state and
 
 All **1,230 years** can be selectable. The evidence supports a much smaller number of distinct political reconstructions. For example, a single Cliopatria Republic record spans 500–338 BC, across several expected changes. Its Roman Kingdom series begins in 750 BC. Even a detailed source for a conquest may establish a change of government without locating the frontier. Show dated evidence, explicitly bounded reconstructions and unknowns side by side. Do not tween borders, extend isolated snapshots indefinitely or turn V1 artwork into geometry.
 
-**Next decision** — authorize only a physical map proof of concept. Its job is to establish a stable spatial frame and measure rendering cost before any historical layer influences the design.
+**Next decision** — review the physical map at `/historical-map-v2` and decide whether to start Phase 3. No political reconstruction or annual timeline has been implemented.
 
 [Baseline](#baseline-on-the-existing-checkout) · [Datasets](#2-dataset-investigation) · [Architecture](#3-architecture-decisions) · [Data model](#4-data-contracts-and-chronology) · [Rendering](#5-geography-ingestion-and-presentation) · [Testing](#6-verification-and-historical-checks) · [Roadmap](#7-implementation-roadmap) · [Contributing](#8-contributor-workflow-and-remaining-risks)
 
@@ -240,12 +240,23 @@ Each phase inherits the verification commands above. Keep code, data releases an
 - **Checks and acceptance** — record actual test, lint, build and browser results, traceable dataset comparisons and a scoped next step. Confirm the diff contains only the plan.
 - **Limits and rollback** — no validated historical corpus or V2 performance results. Revert the documentation commit alone.
 
-### Phase 2 — fixed physical map · proposed next task
+### Phase 2 — fixed physical map · complete
 
 - **Files and dependencies** — `App.jsx`, `pages/HistoricalMapV2Page.jsx`, `components/HistoricalMapV2/{AtlasMap.jsx,layers/,atlas.css}`, data loader, projection/path helpers, ingestion scripts, versioned base assets, tests and package files. Use d3-geo, pinned offline tooling and the component test dependencies described above.
 - **Work** — add only a lazy experimental route, Layout, credits and V1 link. Process the four Natural Earth candidates, dropping redundant coastline data if land strokes suffice. Build the sea, land, river and lake layers, known-null handling, loading/error/retry and fixed view. No politics, annual controls or home link changes.
 - **Checks and acceptance** — automate geometry, winding, projection, asset integrity, error recovery and V1 navigation tests. Visually review desktop and mobile, extent edges, island groups, water, Nile delta and Black Sea. Verify a stable path under parent rerenders, reproducible hashes, no modern borders, no V2 assets on home and recorded bundle/timing measurements.
 - **Limits and rollback** — modern generalized geography, no historical accuracy claim. Revert route and isolated additions together, including dependency changes.
+
+#### Phase 2 results
+
+Run `npm run dev` in `react-frontend` and open `/historical-map-v2`. The route is intentionally absent from the home page. V1 remains at `/historical-map`. The new page uses the shared Layout, a lazy module, one local GeoJSON request, an immutable projected result per loaded release and a retryable failure state. Narrow screens open a horizontally scrollable sheet centered on the Mediterranean with an option to fit the full map. The original styles and artwork remain available on V1.
+
+- **Data** — [rebuild instructions](../react-frontend/scripts/atlas/README.md) and [release manifest](../react-frontend/public/atlas/physical-v1/manifest.json). Six public-domain Natural Earth archives produce 214 land, 171 river and lake-centerline, 97 lake and six marine label features. These include the Tiber from the more detailed 1:10m archive. The separate coastline validates land edges. Pinned PyShp and Shapely were used instead of Mapshaper to check original record numbers, nulls and GEOS validity in one offline script. Two independent builds produced identical SHA-256 values.
+- **Projection** — [fixed Albers equal-area](../react-frontend/src/utils/atlas/projection.js), central meridian 22° E, reference latitude 41° N, standard parallels 30° and 55° N. Scale 940, translation (600, 350), 1200 × 680 viewBox. A finite-difference comparison of east–west and north–south scales at the Great Britain polygon vertices gave ratios of 0.97–1.05 for Albers and 1.56–1.92 for unadjusted equirectangular. The tests sample all viewport edges within the padded crop and check islands, inland seas and rivers. Modern physical features remain approximations.
+- **Build** — Vite 8.0.5. V2 JS 30.68 kB (11.76 gzip), CSS 5.42 kB (1.71 gzip). Main JS 477.15 kB (146.61 gzip), compared with 476.66 kB (146.40 gzip) before V2. GeoJSON 494,387 bytes, 177,532 with local gzip. The Vite preview served it uncompressed. The V2 route skips the global 2.7 MB background. Home loaded no atlas chunks or data.
+- **Local timings** — headless Chrome 158, unthrottled Vite production preview on localhost. A fresh browser context followed by reload for each viewport. Approximate time from navigation to the second animation frame after SVG insertion, 517/408 ms at 1440 × 1000 and 479/403 ms at emulated 390 × 844. First-load response body read and parse took 13/9 ms respectively. Validation, projection and React mount after parsing took 67/55 ms. There were 68 SVG descendants. These single-run observations are a baseline, not device or network guarantees.
+- **Checks** — existing Node scripts, seven new [Vitest tests](../react-frontend/tests/atlas/), ESLint, production build and three Maven tests passed. Chrome checked the physical map at both widths, mobile fit and detail modes, HTTP 503 recovery, V1 navigation, all ten V1 stages, lightbox and Escape, and the original home and V1 backgrounds. No real mobile hardware, live deployment, historical accuracy validation or full article regression suite was exercised.
+- **Review thresholds** — remeasure before accepting changes that increase the physical asset beyond 200 kB gzip, the initial V2 JS chunk beyond 16 kB gzip, or typical parse-to-mount time above 100 ms under the same local setup. Investigate any atlas request on unrelated routes. Set separate interaction budgets when dated overlays exist.
 
 ### Phase 3 — political resolver and first evidence
 
