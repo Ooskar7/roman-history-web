@@ -4,7 +4,7 @@ import { geoContains } from "d3-geo";
 import { expect, test } from "vitest";
 import { prepareProvinceLines } from "../../src/utils/atlas/politicalMap";
 import { forProjection, layerPath } from "../../src/utils/atlas/projection";
-import { resolveState } from "../../src/utils/atlas/resolveState";
+import { createResolver, resolveState } from "../../src/utils/atlas/resolveState";
 import { validateAtlas } from "../../src/utils/atlas/validate";
 import { indexToYear, YEAR_COUNT } from "../../src/utils/atlas/years";
 
@@ -119,4 +119,22 @@ test.each([
   const catalog = structuredClone(data.catalog);
   edit(catalog);
   expect(() => validateAtlas(catalog, data)).toThrow(error);
+});
+
+test("indexed snapshots agree with dated evidence in reverse across all years", () => {
+  const resolve = createResolver(atlas);
+  for (let index = YEAR_COUNT - 1; index >= 0; index--) {
+    const year = indexToYear(index);
+    const actual = resolve(year);
+    const expected = state(year);
+    const ids = (records) => records.map((r) => r.id);
+    const keys = (value) => [
+      value.year, value.label, ids(value.events), ids(value.provinces), ids(value.campaigns),
+      value.territories.map((r) => [r.id, ...ids(r.relationships)]),
+      value.cities.map((c) => [c.id, c.rule?.id, c.event?.id, c.province?.id]),
+    ];
+    expect(keys(actual)).toEqual(keys(expected));
+  }
+  expect(resolve(201).cities).toBe(resolve(202).cities);
+  expect(resolve(200).cities).not.toBe(resolve(201).cities);
 });

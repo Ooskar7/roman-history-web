@@ -27,7 +27,7 @@ function Territory({ territory, path, selected, labels }) {
   );
 }
 
-const PoliticalLayer = memo(function PoliticalLayer({ state, pathFor, regionId, labels }) {
+const PoliticalLayer = memo(function PoliticalLayer({ territories, campaigns, pathFor, regionId, labels }) {
   return (
     <g clipPath="url(#atlas-shore)">
       <defs>
@@ -35,11 +35,11 @@ const PoliticalLayer = memo(function PoliticalLayer({ state, pathFor, regionId, 
           <path d="M0 5 5 0" stroke="#fff4cc" strokeWidth="1.5" />
         </pattern>
       </defs>
-      {state.territories.map((territory) => (
+      {territories.map((territory) => (
         <Territory key={territory.region.id} selected={regionId === territory.region.id} labels={labels}
           territory={territory} path={pathFor(territory.feature)} />
       ))}
-      {state.campaigns.map((campaign) => (
+      {campaigns.map((campaign) => (
         <path key={campaign.id} data-campaign={campaign.id} d={pathFor(campaign.feature).d}
           fill="none" stroke="#57221b" strokeWidth="2.5" strokeDasharray="6 4" />
       ))}

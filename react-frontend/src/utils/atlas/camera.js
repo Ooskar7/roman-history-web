@@ -18,7 +18,8 @@ export function camera(zoom, narrow, cx = WIDTH / 2, cy = HEIGHT / 2) {
 
 // The point under the previous gesture midpoint follows the new midpoint.
 // Fractions of the viewport also work for wheel and keyboard anchors.
-export function move(view, narrow, factor, from = [.5, .5], to = from) {
+export function move(current, narrow, factor, from = [.5, .5], to = from) {
+  const view = camera(current.scale, narrow, current.x + current.width / 2, current.y + current.height / 2);
   const next = camera(view.scale * factor, narrow);
   return camera(next.scale, narrow,
     view.x + from[0] * view.width + (.5 - to[0]) * next.width,

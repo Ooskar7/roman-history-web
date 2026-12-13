@@ -10,7 +10,7 @@ import useAtlasResource from "../hooks/useAtlasResource";
 import { loadPhysicalMap } from "../utils/atlas/physicalMap";
 import { loadPoliticalMap, loadProvinceLines } from "../utils/atlas/politicalMap";
 import { inspect, initialLayers } from "../utils/atlas/inspection";
-import { resolveState } from "../utils/atlas/resolveState";
+import { createResolver } from "../utils/atlas/resolveState";
 import "../components/HistoricalMapV2/atlas.css";
 
 function AtlasTitle() {
@@ -27,7 +27,8 @@ export default function HistoricalMapV2Page() {
   const { year } = playback;
   const { status, data: map, retry } = useAtlasResource(loadPhysicalMap);
   const politics = useAtlasResource(loadPoliticalMap);
-  const state = useMemo(() => politics.data && resolveState(politics.data.atlas, year), [politics.data, year]);
+  const resolve = useMemo(() => politics.data && createResolver(politics.data.atlas), [politics.data]);
+  const state = useMemo(() => resolve?.(year), [resolve, year]);
   const boundaries = useAtlasResource(loadProvinceLines);
   const [layers, setLayers] = useState(initialLayers);
   const [selection, setSelection] = useState(null);

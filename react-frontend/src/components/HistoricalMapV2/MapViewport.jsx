@@ -11,7 +11,7 @@ function targetKey(target) {
 }
 
 function Tooltip({ hover, state, layers, view }) {
-  if (!hover || hover.state !== state || hover.layers !== layers || hover.scale !== view.scale) return null;
+  if (!hover || hover.state !== state || hover.layers !== layers || hover.view !== view) return null;
   const item = inspect(state, layers, hover.key);
   if (!item) return null;
   const { x, y, width, height } = hover;
@@ -41,7 +41,7 @@ export default function MapViewport({ expanded, toggleFullscreen, select, setLay
     const key = targetKey(event.target);
     if (!key) return setHover(null);
     const { left, top, width, height } = frame.current.getBoundingClientRect();
-    setHover({ key, state, layers, scale: view.scale, width, height,
+    setHover({ key, state, layers, view, width, height,
       x: event.clientX - left, y: event.clientY - top });
   }
 
@@ -52,10 +52,11 @@ export default function MapViewport({ expanded, toggleFullscreen, select, setLay
 
   return (
     <>
-      <MapControls camera={camera} expanded={expanded} toggleFullscreen={toggleFullscreen}>
+      <MapControls year={state?.label} camera={camera} expanded={expanded} toggleFullscreen={toggleFullscreen}>
         <LayerControls layers={layers} setLayers={setLayers} />
       </MapControls>
-      <div className="atlas-frame atlas-sheet" ref={frame} role="region" aria-label="Atlas map"
+      <div className="atlas-frame atlas-sheet" ref={frame} style={{ aspectRatio: `${view.width} / ${view.height}` }}
+        role="region" aria-label="Atlas map"
         aria-describedby="atlas-instructions" tabIndex={0} {...bindings} onPointerMove={pointerMove}
         onPointerLeave={() => setHover(null)} onClick={click}>
         <AtlasMap {...props} view={view} />

@@ -97,7 +97,8 @@
 }
 
 .atlas-frame {
-  overflow: hidden;
+  overflow: clip;
+  box-sizing: content-box;
   border: 1px solid #755332;
 }
 
@@ -131,6 +132,10 @@
 }
 
 .atlas-map {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
   display: block;
   width: 100%;
   height: auto;
@@ -485,7 +490,10 @@
 .atlas-page :is(.atlas-hint, .atlas-panel, .atlas-controls) :focus-visible,
 .atlas-frame:focus-visible { outline: 3px solid #285e66; outline-offset: -2px; }
 .atlas-controls button:focus-visible { outline-color: #fff3cd; }
-.atlas-map :is([data-region] > path, .atlas-province-lines, [data-campaign], .atlas-waterways path) { vector-effect: non-scaling-stroke; }
+.atlas-map [data-region] > path:first-child, .atlas-waterways path { stroke-width: calc(1.1px * var(--pen)); }
+.atlas-grid { stroke-width: calc(.8px * var(--pen)); }
+.atlas-province-lines { stroke-width: calc(1.4px * var(--pen)); }
+.atlas-map [data-campaign] { stroke-width: calc(2.5px * var(--pen)); }
 .atlas-map :is(.atlas-province-lines, .atlas-labels, .atlas-compass, .atlas-region-label, [data-campaign]) {
   pointer-events: none;
 }
@@ -496,6 +504,28 @@
   .atlas-hint span span { display: none; }
 }
 
+.atlas-cartouche {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 1.15rem;
+  letter-spacing: .07em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.atlas-cartouche svg {
+  width: 68px;
+  fill: #e6be79;
+  stroke: #e6be79;
+  stroke-width: .8;
+}
+.atlas-cartouche svg:last-child { transform: scaleX(-1); }
+@media (max-width: 760px) {
+  .atlas-cartouche { display: none; }
+}
 .atlas-layers { margin-left: auto; }
 .atlas-layers b { margin-left: 7px; }
 .atlas-layer-options, .atlas-tooltip {
@@ -542,16 +572,15 @@
 .atlas-map .atlas-outline {
   stroke: #ffe399;
   fill: none;
-  stroke-width: 3;
+  stroke-width: calc(3px * var(--pen));
   pointer-events: none;
-  vector-effect: non-scaling-stroke;
-  stroke-dasharray: 8 3;
+  stroke-dasharray: calc(8px * var(--pen)) calc(3px * var(--pen));
   stroke-linejoin: round;
 }
-.atlas-marker .atlas-outline { stroke: #401d15; stroke-dasharray: 4 2; }
+.atlas-marker .atlas-outline { stroke-width: 2; stroke: #401d15; stroke-dasharray: 4 2; }
 .atlas-map [data-region][data-selected] > path:first-child { fill-opacity: 1; }
 @media (hover: hover) {
-  .atlas-map [data-region]:hover > path:first-child { stroke-width: 2; stroke: #fff3ba; fill-opacity: .72; }
+  .atlas-map [data-region]:hover > path:first-child { stroke-width: calc(2px * var(--pen)); stroke: #fff3ba; fill-opacity: .72; }
   .atlas-marker:hover { stroke: #fbce67; }
   .atlas-marker text:hover { fill: #87281c; }
 }

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { camera, move } from "../utils/atlas/camera";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { camera, MAX_ZOOM, move } from "../utils/atlas/camera";
 
 const screenSize = window.matchMedia?.("(max-width: 820px)");
 function subscribe(callback) {
@@ -28,20 +28,22 @@ export default function useMapZoom(frame) {
   const pointers = useRef(new Map());
   const dragged = useRef(false);
 
+  const wheel = useEffectEvent((event) => {
+    if (!event.deltaY || event.metaKey) return;
+    if (!event.ctrlKey && (event.deltaY > 0 ? view.scale === 1 : view.scale === MAX_ZOOM)) return;
+    const rect = frame.current.getBoundingClientRect();
+    const anchor = relative(rect, event.clientX, event.clientY);
+    const delta = event.deltaY * (event.deltaMode ? 30 : event.ctrlKey ? 5 : 1);
+    const factor = Math.exp(Math.max(-.55, Math.min(.55, -delta * .002)));
+    event.preventDefault();
+    setView((prev) => move(prev, narrow, factor, anchor));
+  });
+
   useEffect(() => {
     const element = frame.current;
-    function wheel(event) {
-      if (!event.deltaY || event.metaKey) return;
-      const rect = element.getBoundingClientRect();
-      const anchor = relative(rect, event.clientX, event.clientY);
-      const delta = event.deltaY * (event.deltaMode ? 30 : event.ctrlKey ? 5 : 1);
-      const factor = Math.exp(Math.max(-.55, Math.min(.55, -delta * .002)));
-      event.preventDefault();
-      setView((prev) => move(move(prev, narrow, 1), narrow, factor, anchor));
-    }
     element.addEventListener("wheel", wheel, { passive: false });
     return () => element.removeEventListener("wheel", wheel);
-  }, [frame, narrow]);
+  }, [frame]);
 
   function zoom(factor) {
     setView(move(view, narrow, factor));
@@ -82,7 +84,7 @@ export default function useMapZoom(frame) {
     points.set(event.pointerId, { x, y });
     const after = gesture(points, rect);
     const factor = before.distance && after.distance ? after.distance / before.distance : 1;
-    setView((prev) => move(move(prev, narrow, 1), narrow, factor, before.center, after.center));
+    setView((prev) => move(prev, narrow, factor, before.center, after.center));
     return true;
   }
 

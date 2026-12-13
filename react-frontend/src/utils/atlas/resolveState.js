@@ -1,5 +1,5 @@
 import { activeAt } from "./intervals.js";
-import { formatYear, yearToIndex } from "./years.js";
+import { formatYear, yearToIndex, YEAR_COUNT } from "./years.js";
 
 export function nearbyEvents(events, year, radius = 1) {
   const index = yearToIndex(year);
@@ -40,5 +40,31 @@ export function resolveState(atlas, year) {
   return {
     year, label: formatYear(year), territories, gaps, events, cities, provinces,
     campaigns: atlas.campaigns.filter(active),
+  };
+}
+
+// Index evidence changes once per release. Adjacent years in the same interval
+// can share the layer arrays, including while seeking backwards. Single-year
+// events have two boundaries so markers disappear on the following tick.
+export function createResolver(atlas) {
+  const starts = new Uint16Array(YEAR_COUNT);
+  for (const records of [atlas.control, atlas.relationships, atlas.places, atlas.cityControl, atlas.provinces, atlas.campaigns]) {
+    for (const { start, end } of records) {
+      starts[start] = start;
+      if (end < YEAR_COUNT) starts[end] = end;
+    }
+  }
+  for (const { index } of atlas.events) {
+    starts[index] = index;
+    if (index + 1 < YEAR_COUNT) starts[index + 1] = index + 1;
+  }
+  for (let i = 1; i < starts.length; i++) starts[i] ||= starts[i - 1];
+
+  const snapshots = new Map();
+  return (year) => {
+    const key = starts[yearToIndex(year)];
+    if (!snapshots.has(key)) snapshots.set(key, resolveState(atlas, year));
+    const state = snapshots.get(key);
+    return state.year === year ? state : { ...state, year, label: formatYear(year) };
   };
 }

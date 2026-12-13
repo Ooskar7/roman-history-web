@@ -1,6 +1,6 @@
 import SettlementLayer from "./SettlementLayer";
 import PoliticalLayer from "./PoliticalLayer";
-import { memo } from "react";
+import { memo, useEffect, useState } from "react";
 import { graticule, HEIGHT, WIDTH } from "../../utils/atlas/projection";
 
 function Compass() {
@@ -67,7 +67,7 @@ const Geography = memo(function Geography({ map }) {
         <use href="#atlas-land" strokeWidth="6" opacity=".38" />
         <use href="#atlas-land" fill="url(#atlas-paper)" stroke="#785535" strokeWidth="1.1" />
       </g>
-      <path vectorEffect="non-scaling-stroke" d={graticule} fill="none" stroke="#624722" opacity=".28" strokeWidth=".8" strokeDasharray="3 4" />
+      <path className="atlas-grid" d={graticule} fill="none" stroke="#624722" opacity=".28" strokeWidth=".8" strokeDasharray="3 4" />
     </>
   );
 });
@@ -87,12 +87,26 @@ const WaterAndLabels = memo(function WaterAndLabels({ map, labels }) {
 });
 
 const AtlasMap = memo(function AtlasMap({ map, state, pathFor, provinceLines, view, layers, selected }) {
+  // Composite one SVG during a gesture. Repaint the lettering and strokes
+  // at the final scale once input settles, then release the compositor layer.
+  const [settled, setSettled] = useState(view);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(view), 130);
+    return () => clearTimeout(timer);
+  }, [view]);
+  const { scale } = settled;
   const subject = layers.political && state?.territories.length ? "Political map" : "Physical geography";
   return (
     <svg
       className="atlas-map"
-      viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
-      style={{ "--detail": Math.min(1, 2 / view.scale), "--phone-detail": Math.min(1, 4 / view.scale) }}
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      style={{
+        transform: `scale(${view.scale}) translate(${-100 * view.x / WIDTH}%, ${-100 * view.y / HEIGHT}%)`,
+        willChange: view !== settled ? "transform" : undefined,
+        "--detail": Math.min(1, 2 / scale),
+        "--phone-detail": Math.min(1, 4 / scale),
+        "--pen": Math.min(1, 1.5 / scale),
+      }}
       role="img"
       aria-labelledby="atlas-title atlas-description"
     >
@@ -106,7 +120,7 @@ const AtlasMap = memo(function AtlasMap({ map, state, pathFor, provinceLines, vi
       </desc>
       <Geography map={map} />
       {layers.political && state?.territories.length > 0 && (
-        <PoliticalLayer state={state} pathFor={pathFor} labels={layers.labels}
+        <PoliticalLayer territories={state.territories} campaigns={state.campaigns} pathFor={pathFor} labels={layers.labels}
           regionId={selected?.kind === "region" ? selected.id : null} />
       )}
       {provinceLines && (
