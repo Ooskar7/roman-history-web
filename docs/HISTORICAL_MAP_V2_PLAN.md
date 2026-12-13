@@ -1,8 +1,8 @@
 # Historical Political Map V2 — development plan
 
-**Phase 5 · 13 December 2026 · Expanded historical coverage and settlement layers complete**
+**Phase 6 · 13 December 2026 · Interactive atlas preview implemented and tested locally**
 
-Base commit `65c21f1` on `develop`. Local branch `feature/historical-map-v2`. The initial investigation below describes the pre-V2 checkout. See the [physical map](#phase-2-results), [political pilot](#phase-3-results), [timeline](#phase-4-results) and [expanded release](#phase-5-results) for the implemented scope. No deployment.
+Base commit `65c21f1` on `develop`. Local branch `feature/historical-map-v2`. The initial investigation below describes the pre-V2 checkout. See the [physical map](#phase-2-results), [political pilot](#phase-3-results), [timeline](#phase-4-results), [expanded release](#phase-5-results) and [interactive map](#phase-6-results) for the implemented scope. No deployment.
 
 ## Decision and feasibility
 
@@ -10,7 +10,7 @@ Build a separate, lazy-loaded `/historical-map-v2` page. Use React for state and
 
 All **1,230 years** are selectable. The evidence supports a much smaller number of distinct political reconstructions. For example, a single Cliopatria Republic record spans 500–338 BC, across several expected changes. Its Roman Kingdom series begins in 750 BC. Even a detailed source for a conquest may establish a change of government without locating the frontier. Show dated evidence, explicitly bounded reconstructions and unknowns side by side. Do not tween borders, extend isolated snapshots indefinitely or turn V1 artwork into geometry.
 
-**Next decision** — review the provincial lines at `/historical-map-v2?year=200` and the transitions at 270–274 and 395 AD before Phase 6. The atlas remains experimental.
+**Next decision** — review the interactive preview at `/historical-map-v2?year=200` before Phase 7. Physical touch devices, historical and licensing review, and production delivery performance still need validation. V1 remains the home page destination.
 
 [Baseline](#baseline-on-the-existing-checkout) · [Datasets](#2-dataset-investigation) · [Architecture](#3-architecture-decisions) · [Data model](#4-data-contracts-and-chronology) · [Rendering](#5-geography-ingestion-and-presentation) · [Testing](#6-verification-and-historical-checks) · [Roadmap](#7-implementation-roadmap) · [Contributing](#8-contributor-workflow-and-remaining-risks)
 
@@ -131,7 +131,7 @@ Ancient Mediterranean and wider ancient world. Version 4.1 (28 May 2025) documen
 | [D3 Geo](https://d3js.org/d3-geo) + React SVG | Fixed custom projection, straightforward path styling, SVG patterns and accessible DOM. React owns elements and selection. | Choose for bounded regional geometry. Dense paths, many labels and expensive filters can hurt mobile rendering. Import only needed modules on the V2 route. |
 | [GeoJSON](https://www.rfc-editor.org/rfc/rfc7946) | Inspectable, directly compatible with GIS tooling, supports holes and islands. | Canonical exchange format. Repeated edges increase transfer and parsing. Keep geometry separate from dates. |
 | [TopoJSON](https://github.com/topojson/topojson-client) | Shared arcs, boundary meshes, potential transfer savings. | Optional delivery format. Adds conversion, quantization risk and client decode. Compare gzip size, decode time and seams on the same features first. |
-| [D3 Zoom](https://d3js.org/d3-zoom) | Wheel, touch, drag and programmatic transforms. | Add with d3-selection in Phase 6. Bind once to the viewport, clean listeners on teardown. Animate only camera or emphasis, respect reduced motion. |
+| [D3 Zoom](https://d3js.org/d3-zoom) | Wheel, touch, drag and programmatic transforms. | Considered with d3-selection. Phase 6 uses native pointer capture and a scoped wheel listener to avoid additional runtime dependencies. |
 | [Leaflet](https://leafletjs.com/reference.html) | Mature mobile controls, GeoJSON, SVG/Canvas and plugin ecosystem. | Viable without tiles. Extra CSS, imperative map lifecycle and custom projection work complicate bespoke SVG typography and synchronized layers. Reconsider if standard map controls dominate. |
 | [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) | GPU rendering, label placement, smooth large vector-tile views. | Highest expected runtime and deployment complexity here, with WebGL, workers, styles and possible sprite/font/tile hosting. Reconsider if bounded SVG fails measured targets. No hosted service required. |
 | [Mapshaper CLI](https://github.com/mbloch/mapshaper/wiki/Command-Reference), [GDAL](https://gdal.org/en/stable/programs/ogr2ogr.html), QGIS | Offline topology-aware simplification, format conversion, CRS checks, clipping and visual QA. | Start with a pinned Mapshaper CLI outside the browser bundle. Use GDAL/GEOS for validity and difficult reprojections, QGIS for review. Record any manual changes as reproducible inputs. |
@@ -350,10 +350,47 @@ The new political file is 3,824,267 bytes (269,117 gzip). Independent linework i
 
 ### Phase 6 — styling, interaction and performance
 
-- **Files and dependencies** — V2 layers, scoped CSS, AtlasFullscreen, MapControls, useMapZoom, accessibility and performance tests. Add d3-zoom and d3-selection. Consider topojson-client only after a measured comparison.
+- **Files and dependencies** — V2 layers, scoped CSS, AtlasFullscreen, MapControls, useMapZoom, accessibility and performance tests. Use Pointer Events for the bounded camera. Keep the existing D3 Geo projection. Consider topojson-client only after a measured comparison.
 - **Work** — implement bounded drag, wheel/pinch, reset and buttons, tooltips, region/province selection, related events and separate political, province, city, label and event toggles. Expand the same live map container with its timeline and panel. Keep year, view and selection, handle Escape, focus containment/return and body scroll cleanup. Apply original antique styling and reduced motion.
 - **Checks and acceptance** — automate interactions and listener cleanup. Test real touch, keyboard, color-independent status, high zoom, resizing, fullscreen exit and long playback. Meet Phase 2-derived performance budgets on the agreed devices. No jumping coastlines or loss of state.
 - **Limits and rollback** — dense labels and low-powered devices may require reduced detail. Revert interaction/style commits independently or restore the simpler assets.
+
+#### Phase 6 results
+
+**Exploring the map**
+
+- Open `/historical-map-v2?year=-31`, hover or select Egypt and advance to 30 BC. The selection follows the region across the transfer of control. Jump to 27 BC to see it clear when that particular record disappears. The opening date remains 30 BC without a query.
+- Drag, pinch or scroll over the map. The buttons and the focused map's +, −, arrows and Home keys provide zoom, pan and reset. The range is 1×–8×. Narrow screens open at 2.6× with a taller window. Fit map reveals the whole sheet. Use Fullscreen to expand the same map, timeline and evidence in a browser-window dialog. Escape closes an open layer menu first, then exits the dialog.
+- Toggle political territories, province divisions, cities, geographical labels and historical events independently. The event picker and source evidence remain available. Click a region or use its political legend button. Select a settlement by name, or use the settlement picker when labels are suppressed. Event rings identify related sites, which may differ from the event's actual location.
+- At `?year=200`, select the diamond at Alexandria or choose Aegyptus in the province list. Gold diamonds use independently dated reference sites. The AD 200 AWMC lines lack a verified mapping to named areas. They are visual context only. A province with no active reference site is still selectable in the list. This release adds no inferred polygons, new boundaries or historical coverage.
+- Selection pauses playback. The panel includes the date range, notes, documented ownership where available, and up to three nearby dates tied to the same site or explicitly linked region. Event stories link to existing articles and selected biographies from the shared registry. Turning a layer off clears selections on that layer. Camera, layer and selection choices last for the mounted page. The year remains shareable via the URL.
+
+**Implementation**
+
+`HistoricalMapV2Page.jsx` shares one dated snapshot and layer state between the map and panel. `inspection.js` resolves stable keys against the current year. `MapViewport`, `MapControls`, `LayerControls` and `AtlasFullscreen` live alongside the SVG layers and scoped styles in `src/components/HistoricalMapV2/`. The crimson controls, hand-drawn SVG laurels, serif labels, parchment, gold markers and dashed emphasis preserve the existing palette. Fill transitions respect reduced motion. The legend and panel provide text and keyboard alternatives to pointer targets.
+
+`useMapZoom.js` uses native pointer capture for one- and two-pointer gestures and removes the non-passive wheel listener on teardown. `camera.js` clamps the projected window, keeping a single transform for every layer. The browser composites the SVG during motion. After 130 ms of inactivity the map adjusts lettering and line weights and releases the temporary compositor hint. A direct viewBox rewrite in the first prototype was slower. No new runtime packages or data requests were needed.
+
+`createResolver` in `resolveState.js` indexes each start, exclusive end and both sides of single-year events. Years with identical evidence reuse layer arrays, including in reverse. The date still changes each year. Add any future temporal data source to this index and the all-years comparison in `tests/atlas/coverage.test.js`. Geography and dated layers are memoized independently. The closed settlement index defers its detailed markup.
+
+**Verification on 13 December 2026**
+
+- `npm test` passed the two Node checks and 54 Vitest tests across nine files. New camera, interaction and coverage tests check pinch anchors and bounds, all 1,230 indexed years against direct resolution, ownership transitions, layer independence, keyboard navigation, focus, scroll restoration and listener cleanup. `npm run lint`, `npm run build` and all three backend tests via `mvn test` passed.
+- Headless Chrome 158, unthrottled Vite production preview on loopback. Checked desktop mouse and keyboard and Chrome-emulated touch including two-pointer pinch and drag. Inspected 320, 390, 1100 and 1440 px layouts. Tested 8× zoom, resizing, reduced motion, tooltip and marker selection, all five switches, Tab wrapping, Escape and focus return. A 180-step run at 10 years/s through 476 AD kept the same SVG and land node with three initial GeoJSON requests and no more.
+- Checked the V1 slider at all ten stages and V1 lightbox, home isolation, political data retry after a simulated 503, periods list, Caesar search, event Markdown and internal links, article image expansion, and navigation to the Cleopatra biography. The five linked figure endpoints returned articles from the local backend.
+
+| Local production preview | 1440 × 1000 | 390 × 844 emulated |
+|---|---:|---:|
+| Navigation to second frame after settlement insertion in 200 AD | 625 ms | 674 ms |
+| Annual seeks, median / p95 | 33.3 / 34.3 ms | 33.4 / 34.4 ms |
+| Wheel zoom before compositing, median / p95 | 60.4 / 84.6 ms | 59.6 / 83.6 ms |
+| Wheel zoom after compositing, median / p95 | 33.3 / 34.4 ms | 32.9 / 36.9 ms |
+
+Repeat with a fresh context and the 200 AD URL. Time from each input dispatch through two requestAnimationFrame callbacks. Use 80 range inputs cycling through 187–216 AD, followed by 60 centered wheel inputs alternating ten −80 and ten +80 pixel steps. These timings include frame scheduling and exclude final idle refinements. They are local samples, not device guarantees.
+
+**Remaining limits** — V2 JS is 69.54 kB (25.01 gzip), up from 20.26 kB gzip in Phase 5 and above the 16 kB review threshold. Scoped CSS is 20.81 kB (5.09 gzip). Main JS stays at 146.68 kB gzip. Encoded and decoded GeoJSON body sizes matched on the preview, totaling 4,544,980 bytes uncompressed. Check HTTP compression and caching on an authorized hosting preview before release. Validate actual phone hardware and low-powered devices separately. At high zoom, differences between the historical outlines and the modern coastline become more visible.
+
+**Rollback** — revert the Phase 6 documentation update, then `10ae155`, `3a37ceb` and `08cdbcb` in reverse implementation order to return to the Phase 5 preview at `ec56f7e`. No package, backend, source data or V1 changes to undo.
 
 ### Phase 7 — validation and controlled integration
 
