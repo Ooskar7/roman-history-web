@@ -37,7 +37,7 @@ test("V2 shares the load, handles failures, retries and preserves the SVG on lay
   for (let count = 1; count <= 3; count++) {
     await screen.findByRole("alert");
     expect(physical).toHaveBeenCalledTimes(count);
-    expect(screen.getByRole("link", { name: "Historical Political Map" }).getAttribute("href")).toBe("/historical-map");
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/");
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   }
 
@@ -51,20 +51,31 @@ test("V2 shares the load, handles failures, retries and preserves the SVG on lay
   expect(land.getAttribute("d")).toBe(path);
   expect(request).toHaveBeenCalledTimes(6);
 
-  fireEvent.click(screen.getByRole("link", { name: "Historical Political Map" }));
-  expect(screen.getByRole("slider").value).toBe("0");
-  fireEvent.change(screen.getByRole("slider"), { target: { value: "9" } });
-  expect(screen.getByRole("img", { name: /476 AD/ }).getAttribute("src")).toContain("rome-476-ad.png");
+  fireEvent.click(screen.getByRole("link", { name: "Home" }));
+  expect(window.location.pathname).toBe("/");
 });
 
-test("home offers both maps and the original route loads no atlas data", () => {
+test("home offers just the interactive atlas without preloading map data", () => {
   const request = vi.fn();
   vi.stubGlobal("fetch", request);
   window.history.replaceState({}, "", "/");
   render(<App />);
-  expect(screen.getByRole("link", { name: "Open interactive atlas" }).getAttribute("href")).toBe("/historical-map-v2");
-  fireEvent.click(screen.getByRole("link", { name: "Original map · 10 stages" }));
-  expect(window.location.pathname).toBe("/historical-map");
-  expect(screen.getByRole("slider").max).toBe("9");
+  const atlas = screen.getByRole("link", { name: "Open interactive atlas" });
+  expect(atlas.getAttribute("href")).toBe("/historical-map-v2");
+  expect(document.querySelectorAll('a[href^="/historical-map"]')).toHaveLength(1);
   expect(request).not.toHaveBeenCalled();
+});
+
+test("old bookmarks open the atlas and retain the year, query and fragment", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (url) => new Response(readFileSync(`public${url}`), {
+    headers: { "Content-Type": "application/geo+json" },
+  })));
+  window.history.replaceState({}, "", "/historical-map?year=117&source=bookmark#atlas-title");
+  render(<App />);
+  await screen.findByRole("img", { name: /Political map.*117 AD/ });
+  expect(window.location.pathname).toBe("/historical-map-v2");
+  expect(window.location.search).toBe("?year=117&source=bookmark");
+  expect(window.location.hash).toBe("#atlas-title");
+  expect(screen.getByRole("slider").max).toBe("1229");
+  expect(document.querySelector('a[href="/historical-map"]')).toBeNull();
 });

@@ -1,12 +1,20 @@
-import { historicalMapStages } from "../historicalMapStages.js";
-import { yearToIndex } from "../../utils/atlas/years.js";
+import { formatYear, yearToIndex } from "../../utils/atlas/years.js";
 
-// Reuse V1's bookmarks only. Their artwork and descriptions are not evidence
-// for the political layer. The opening bookmark denotes the foundation era.
-export const milestones = historicalMapStages.map(({ year, label, title }) => ({
+export const milestones = [
+  [-754, "Foundation era"],
+  [-509, "Beginning of the Republic"],
+  [-264, "Before the First Punic War"],
+  [-146, "Destruction of Carthage"],
+  [-44, "Caesar"],
+  [-27, "Augustus"],
+  [117, "Trajan's Maximum Extent"],
+  [284, "Diocletian"],
+  [395, "East and West Division"],
+  [476, "Fall of the Western Roman Empire"],
+].map(([year, title]) => ({
   index: yearToIndex(year),
-  label,
-  title: year === -754 ? "Foundation era" : title,
+  label: formatYear(year),
+  title,
 }));
 
 // Selected entry points for the years without territorial polygons.

@@ -17,7 +17,7 @@ def button(page, name):
 
 def check_atlas(page, mobile):
     page.goto("/")
-    expect(page.locator('a[href="/historical-map"]')).to_be_visible()
+    expect(page.locator('a[href^="/historical-map"]')).to_have_count(1)
     assert not atlas_requests(page)
     page.get_by_role("link", name="Open interactive atlas").click()
     expect(page.locator("[data-region=egypt]")).to_have_attribute("data-controller", "rome")
@@ -72,21 +72,14 @@ def check_atlas(page, mobile):
     assert len([p for p in atlas_requests(page) if p.endswith(".geojson")]) == 3
 
 
-def check_classic(page):
-    page.goto("/")
-    page.locator('a[href="/historical-map"]').click()
-    slider = page.locator("#historical-map-stage")
-    for index in range(10):
-        slider.press("Home" if index == 0 else "ArrowRight")
-        expect(slider).to_have_value(str(index))
-        page.wait_for_function("document.querySelector('.historical-map-image')?.naturalWidth > 0")
-        year = page.locator(".historical-year-badge").inner_text()
-        assert page.locator(".historical-info-panel .historical-eyebrow").inner_text().lower() == year.lower()
-    page.locator(".historical-map-expandable").click()
-    expect(page.get_by_role("dialog")).to_be_visible()
-    page.keyboard.press("Escape")
-    expect(page.get_by_role("dialog")).to_have_count(0)
-    assert not atlas_requests(page)
+def check_bookmark(page):
+    page.goto("/historical-map?year=-241")
+    expect(page.get_by_role("slider")).to_have_attribute("aria-valuetext", "241 BC")
+    expect(page.locator(".atlas-map")).to_be_visible()
+    assert page.url.endswith("/historical-map-v2?year=-241")
+    expect(page.locator('a[href="/historical-map"]')).to_have_count(0)
+    page.get_by_role("link", name="Home", exact=True).click()
+    expect(page.get_by_role("link", name="Open interactive atlas")).to_be_visible()
 
 
 def check_articles(page):
@@ -149,8 +142,8 @@ def check_recovery(page):
     page.goto("/historical-map-v2?year=117")
     expect(page.get_by_role("alert")).to_contain_text("interactive atlas could not open")
     assert page.get_by_text("Reload atlas").get_attribute("href").endswith("?year=117")
-    page.locator('a[href="/historical-map"]').click()
-    expect(page.locator("#historical-map-stage")).to_be_visible()
+    page.get_by_role("link", name="Home", exact=True).click()
+    expect(page.get_by_role("link", name="Open interactive atlas")).to_be_visible()
 
 
 def check_delivery(page):
@@ -187,10 +180,10 @@ if __name__ == "__main__":
             errors = []
             tab.on("pageerror", lambda error: errors.append(str(error)))
             check_atlas(tab, mobile)
-            check_classic(tab)
+            check_bookmark(tab)
             check_articles(tab)
             assert not errors, errors
-            print(f"{width}px navigation, atlas, classic map, search and articles passed", flush=True)
+            print(f"{width}px navigation, atlas, bookmark redirect, search and articles passed", flush=True)
             tab.close()
         tab = browser.new_page(base_url=args.base)
         check_delivery(tab)

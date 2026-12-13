@@ -36,9 +36,6 @@ function HomePage() {
           <Link to="/historical-map-v2" className="button-link">
             Open interactive atlas
           </Link>
-          <Link to="/historical-map" className="button-link secondary-button">
-            Original map · 10 stages
-          </Link>
         </div>
         <section className="card home-feature-card" aria-labelledby="roman-games-title">
           <h2 id="roman-games-title">Roman Quizz Games</h2>

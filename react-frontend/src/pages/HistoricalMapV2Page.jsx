@@ -53,12 +53,6 @@ export default function HistoricalMapV2Page() {
             </svg>
             Home
           </Link>
-          <Link to="/historical-map">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 5l7-2 6 2 7-2v16l-7 2-6-2-7 2Zm7-2v16m6-14v16" />
-            </svg>
-            Historical Political Map
-          </Link>
         </nav>
 
         <AtlasFullscreen expanded={expanded} exit={() => setExpanded(false)}>

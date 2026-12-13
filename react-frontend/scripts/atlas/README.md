@@ -98,6 +98,6 @@ python3 -m venv "$work/venv"
 "$work/venv/bin/python" scripts/atlas/check_preview.py
 ```
 
-The check loads both map routes from home at desktop and emulated mobile sizes. It tests a comparison, Back, a direct URL and refresh, layer switches, fullscreen, focus return, offline playback after loading, all ten classic stages, search, article links and lightboxes. It also checks the built files against the public originals, conditional requests, a missing data URL, independent layer retries and a blocked JavaScript chunk. Use `--base http://127.0.0.1:PORT` for another local preview port. Run without Python's optimization flag so assertions stay enabled.
+The check verifies that home offers only the interactive atlas at desktop and emulated mobile sizes. It also checks that old map bookmarks open the atlas at the requested year. It tests a comparison, Back, a direct URL and refresh, layer switches, fullscreen, focus return, offline playback after loading, search, article links and the article lightbox. It also checks the built files against the public originals, conditional requests, a missing data URL, independent layer retries and the Home link after a blocked JavaScript chunk. Use `--base http://127.0.0.1:PORT` for another local preview port. Run without Python's optimization flag so assertions stay enabled.
 
 Vite preview and Vercel handle routing and caching separately. See the [release checklist](../../../docs/HISTORICAL_MAP_V2_PLAN.md#phase-7-results) for hosted checks and rollback.

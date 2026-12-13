@@ -16,9 +16,9 @@ export default class AtlasBoundary extends Component {
       <main className="container">
         <section className="card" role="alert">
           <h1>The interactive atlas could not open</h1>
-          <p>Reload this year or explore the original map in ten stages.</p>
+          <p>Try reloading the atlas or return to the home page.</p>
           <a className="button-link" href={window.location.href}>Reload atlas</a>
-          <Link className="button-link secondary-button" to="/historical-map">Open Historical Political Map</Link>
+          <Link className="button-link secondary-button" to="/">Home</Link>
         </section>
       </main>
     );
