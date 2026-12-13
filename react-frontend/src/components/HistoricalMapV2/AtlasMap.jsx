@@ -82,17 +82,17 @@ const WaterAndLabels = memo(function WaterAndLabels({ map }) {
       <g className="atlas-labels">
         {map.seas.map((sea) => <SeaLabel key={sea.id} sea={sea} />)}
       </g>
-      <Compass />
+
     </>
   );
 });
 
-const AtlasMap = memo(function AtlasMap({ map, state, pathFor, provinceLines }) {
+export default function AtlasMap({ map, state, pathFor, provinceLines, view }) {
   const subject = state?.territories.length ? "Political map" : "Physical geography";
   return (
     <svg
       className="atlas-map"
-      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
       role="img"
       aria-labelledby="atlas-title atlas-description"
     >
@@ -111,8 +111,7 @@ const AtlasMap = memo(function AtlasMap({ map, state, pathFor, provinceLines }) 
       )}
       <WaterAndLabels map={map} />
       {state && <SettlementLayer cities={state.cities} />}
+      {view.scale === 1 && <Compass />}
     </svg>
   );
-});
-
-export default AtlasMap;
+}
