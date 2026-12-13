@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 import HomePage from "./pages/HomePage";
@@ -15,6 +16,8 @@ import CharacterQuizPage from "./pages/CharacterQuizPage";
 import RomanQuotesPage from "./pages/RomanQuotesPage";
 import RomanQuoteDetailPage from "./pages/RomanQuoteDetailPage";
 
+const HistoricalMapV2Page = lazy(() => import("./pages/HistoricalMapV2Page"));
+
 function App() {
   return (
     <Router>
@@ -30,6 +33,14 @@ function App() {
         <Route path="/quiz/characters" element={<CharacterQuizPage />} />
         <Route path="/quiz" element={<QuizPage />} />
         <Route path="/historical-map" element={<HistoricalMapPage />} />
+        <Route
+          path="/historical-map-v2"
+          element={
+            <Suspense fallback={<p className="atlas-loading" role="status">Loading atlas…</p>}>
+              <HistoricalMapV2Page />
+            </Suspense>
+          }
+        />
       </Routes>
     </Router>
   );

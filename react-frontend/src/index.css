@@ -24,6 +24,13 @@ body {
   background-attachment: fixed;
 }
 
+/* Wait for the first route before requesting the large site background.
+   The physical atlas supplies its own full-page surface. */
+body:has(#root:empty, #root > .atlas-loading, #root > .atlas-page) {
+  background-image: none;
+  background-color: #f8efda;
+}
+
 body.lightbox-open {
   overflow: hidden;
 }
