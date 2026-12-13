@@ -1,16 +1,16 @@
 {
   "release": "physical-v1",
   "asset": "base.geojson",
-  "sha256": "cb5789457374f24e40fc480729ceb826aa5d96288634bb33fdc39be36d28a033",
-  "bytes": 490069,
-  "features": 487,
+  "sha256": "df9a12b99f6c6e4d642c9c60a0a9d04918636de9bbc77cca1d514e313350e540",
+  "bytes": 494387,
+  "features": 488,
   "bounds": [
     -44.0,
     8.0,
     88.0,
     67.0
   ],
-  "credit": "Made with Natural Earth, 1:50m physical vectors",
+  "credit": "Made with Natural Earth, 1:50m physical vectors and 1:10m Tiber",
   "license": "Public domain",
   "terms": "https://www.naturalearthdata.com/about/terms-of-use/",
   "processing": "scripts/atlas/build.py",
@@ -56,6 +56,16 @@
       "nullRecords": [],
       "regionalFeatures": 97,
       "regionalVertices": 4130
+    },
+    "tiber": {
+      "url": "https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_rivers_lake_centerlines.zip",
+      "version": "5.0.0",
+      "sha256": "ded71b01870855ccfe19b51f2ec14c9bb48fae23c0e9f3c11974d426433b5c38",
+      "sourceRecords": 1473,
+      "sourceVertices": 257645,
+      "nullRecords": [],
+      "regionalFeatures": 1,
+      "regionalVertices": 212
     },
     "seas": {
       "url": "https://naturalearth.s3.amazonaws.com/50m_physical/ne_50m_geography_marine_polys.zip",

@@ -19,6 +19,7 @@ SOURCES = {
     "coast": ("coastline", "4.1.0", "640f805509b822f57f4840a2e18d9ff2412cf1cf6976124701c2789436166fde"),
     "rivers": ("rivers_lake_centerlines", "5.0.0", "c607d9d7e7702827a7996fff6dc17b87a338c5ed3b52d12c402e0c9669cc7b56"),
     "lakes": ("lakes", "5.0.0", "f28d42c286d96b57a17aac2cbeb432f8c65532c20063495711fbc64e24666df3"),
+    "tiber": ("rivers_lake_centerlines", "5.0.0", "ded71b01870855ccfe19b51f2ec14c9bb48fae23c0e9f3c11974d426433b5c38"),
     "seas": ("geography_marine_polys", "5.1.0", "9e460b9fe2566d3f466d69096348953f5348bab63ce1328c94c3072b9f48eef1"),
 }
 CLASSES = {
@@ -61,7 +62,8 @@ def prepare(geometry, layer, key):
 
 def read_layer(folder, layer, source):
     name, version, checksum = source
-    stem = f"ne_50m_{name}"
+    scale = "10m" if layer == "tiber" else "50m"
+    stem = f"ne_{scale}_{name}"
     path = folder / f"{stem}.zip"
     require(hashlib.sha256(path.read_bytes()).hexdigest() == checksum, f"{path}: hash mismatch")
     with ZipFile(path) as archive:
@@ -81,7 +83,11 @@ def read_layer(folder, layer, source):
                 nulls.append(number)
                 continue
             vertices += len(record.shape.points)
-            if layer == "seas":
+            if layer == "tiber":
+                if record.record.name_en != "Tiber":
+                    continue
+                require(number == 899 and record.record.featurecla == "River", key)
+            elif layer == "seas":
                 if record.record.name not in SEA_NAMES:
                     continue
             elif record.record.featurecla not in CLASSES[layer]:
@@ -92,14 +98,14 @@ def read_layer(folder, layer, source):
             if not WINDOW.intersects(geometry):
                 continue
             result = prepare(geometry, layer, key)
-            properties = {"layer": layer}
+            properties = {"layer": "rivers" if layer == "tiber" else layer}
             if layer == "seas":
                 properties["name"] = record.record.name
             features.append({"type": "Feature", "id": key, "properties": properties, "geometry": mapping(result)})
 
         require(nulls == ([461] if layer == "rivers" else []), f"{stem}: unexpected nulls {nulls}")
         metadata = {
-            "url": f"https://naturalearth.s3.amazonaws.com/50m_physical/{path.name}",
+            "url": f"https://naturalearth.s3.amazonaws.com/{scale}_physical/{path.name}",
             "version": version, "sha256": checksum, "sourceRecords": len(reader),
             "sourceVertices": vertices, "nullRecords": nulls,
             "regionalFeatures": len(features),
@@ -113,6 +119,7 @@ def build(folder):
     layers = {}
     for layer, source in SOURCES.items():
         layers[layer], sources[layer] = read_layer(folder, layer, source)
+    require(len(layers["tiber"]) == 1, "Missing Tiber")
     require({f["properties"]["name"] for f in layers["seas"]} == SEA_NAMES, "Missing sea labels")
 
     # Cross-check the separate coastline, then avoid shipping duplicate vertices.
@@ -128,7 +135,7 @@ def build(folder):
     manifest = {
         "release": RELEASE, "asset": "base.geojson", "sha256": hashlib.sha256(payload).hexdigest(),
         "bytes": len(payload), "features": len(features), "bounds": WINDOW.bounds,
-        "credit": "Made with Natural Earth, 1:50m physical vectors",
+        "credit": "Made with Natural Earth, 1:50m physical vectors and 1:10m Tiber",
         "license": "Public domain", "terms": "https://www.naturalearthdata.com/about/terms-of-use/",
         "processing": "scripts/atlas/build.py", "sources": sources,
     }
