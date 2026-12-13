@@ -1,8 +1,8 @@
 # Historical Political Map V2 — development plan
 
-**Phase 6 · 13 December 2026 · Interactive atlas preview implemented and tested locally**
+**Phase 7 · 13 December 2026 · Interactive atlas integrated on the feature branch and validated locally**
 
-Base commit `65c21f1` on `develop`. Local branch `feature/historical-map-v2`. The initial investigation below describes the pre-V2 checkout. See the [physical map](#phase-2-results), [political pilot](#phase-3-results), [timeline](#phase-4-results), [expanded release](#phase-5-results) and [interactive map](#phase-6-results) for the implemented scope. No deployment.
+Base commit `65c21f1` on `develop`. Local branch `feature/historical-map-v2`. The initial investigation below describes the pre-V2 checkout. See the [physical map](#phase-2-results), [political pilot](#phase-3-results), [timeline](#phase-4-results), [expanded release](#phase-5-results), [interactive map](#phase-6-results) and [release checks](#phase-7-results) for the implemented scope. No deployment.
 
 ## Decision and feasibility
 
@@ -10,7 +10,7 @@ Build a separate, lazy-loaded `/historical-map-v2` page. Use React for state and
 
 All **1,230 years** are selectable. The evidence supports a much smaller number of distinct political reconstructions. For example, a single Cliopatria Republic record spans 500–338 BC, across several expected changes. Its Roman Kingdom series begins in 750 BC. Even a detailed source for a conquest may establish a change of government without locating the frontier. Show dated evidence, explicitly bounded reconstructions and unknowns side by side. Do not tween borders, extend isolated snapshots indefinitely or turn V1 artwork into geometry.
 
-**Next decision** — review the interactive preview at `/historical-map-v2?year=200` before Phase 7. Physical touch devices, historical and licensing review, and production delivery performance still need validation. V1 remains the home page destination.
+**Release status** — the feature branch offers both maps from home. The original route and all ten stages remain available. No push, merge, hosted preview or production deployment was performed during Phase 7. See the [outstanding checks](#phase-7-results) before approving a release.
 
 [Baseline](#baseline-on-the-existing-checkout) · [Datasets](#2-dataset-investigation) · [Architecture](#3-architecture-decisions) · [Data model](#4-data-contracts-and-chronology) · [Rendering](#5-geography-ingestion-and-presentation) · [Testing](#6-verification-and-historical-checks) · [Roadmap](#7-implementation-roadmap) · [Contributing](#8-contributor-workflow-and-remaining-risks)
 
@@ -214,9 +214,9 @@ Run `npm test && npm run lint && npm run build` from react-frontend each phase. 
 - **Integration** — simulate pending, failed, malformed and successful data. Verify slider, year entry, keyboard, year/milestone buttons, URL refresh/back/forward, state-dependent paths, stable physical layers and synchronized panel. Exercise playback speed, pause, restart, end, unmount and StrictMode cleanup. Test selection, keyboard/touch alternatives to hover, toggles, fullscreen, focus return and reset. Verify no per-tick network traffic.
 - **Regression** — home still opens V1, all ten stages change artwork and panel together, broken image retains text, enlargement closes and restores scrolling. Exercise periods, global and local search, filters and highlights, period/event/figure details, sibling navigation, Markdown, existing/internal/external links and article lightboxes. Include API errors. Smoke-test direct loads, small screens and reduced motion. Do not assume the two existing scripts cover these flows.
 
-### Reference checks to implement with reviewed records
+### Historical reference checks
 
-These are proposed test expectations. The references support historical context. Every spatial assertion still requires licensed geometry and a source locator. Track unmet checks as coverage gaps, never as passing tests based on absence alone.
+The table lists the original acceptance criteria. Phase 7 records the results and limits of each comparison. The references support historical context. Every spatial assertion still requires licensed geometry and a source locator. Track unmet checks as coverage gaps, never as passing tests based on absence alone.
 
 | Reference year(s) | Expected check and starting evidence |
 | --- | --- |
@@ -398,6 +398,48 @@ Repeat with a fresh context and the 200 AD URL. Time from each input dispatch th
 - **Work** — reconcile historical exceptions, complete regression matrix, verify production-build deep links and asset caching on an authorized preview. Present unresolved gaps and proposed entry-point changes for a release decision.
 - **Checks and acceptance** — run all automated suites and manual desktop/mobile, accessibility, offline failure, direct-route and V1 fallback checks. Require evidence for each claimed reference result, explicit scope for unresolved regions, no blocking regressions and recorded approval before production integration.
 - **Limits and rollback** — passing samples cannot certify all years. Restore the V1 entry point and prior manifest or revert the integration commit. Keep V1 assets and route available.
+
+#### Phase 7 results
+
+The integrated home card offers the [interactive atlas](../react-frontend/src/pages/HistoricalMapV2Page.jsx) and the original ten-stage map. The original route, data and components are unchanged. Direct links use signed civil years, for example `/historical-map-v2?year=-31`. The default remains 30 BC. A failed lazy chunk offers a reload at the current URL and a link to the classic map in the main bundle. Data failures stay inside V2 with separate retries.
+
+**Historical review**
+
+The [nine comparisons](../react-frontend/src/data/atlas/checkpoints.js) are available below the map. Buttons jump to the stated years using the existing timeline. Read each source alongside the [release-specific tests](../react-frontend/tests/atlas/coverage.test.js). Textual sources establish chronology and interpretation. The point checks sample the mapped reconstructions. They cannot establish exact borders or fill missing territory. There are 1,230 selectable years and 50 dated events. A year with an active polity somewhere in the viewport can still have extensive gaps.
+
+| Comparison | Local release result and limit |
+| --- | --- |
+| 754 and 753 BC | Rome has a settlement marker and no Roman territory. The [Palatine settlement evidence](https://colosseo.it/en/itineraries/palatium-living-on-the-palatine-from-the-foundation-of-rome-to-the-modern-age/) predates the traditional founding date. |
+| 264 BC | Three peninsular samples fall within the Roman sphere. [The Met’s Italian chronology](https://www.metmuseum.org/toah/ht/04/eust) supports expansion into southern Italy. A shared fill includes allies and does not establish uniform government or a measured area share. |
+| 242–241 BC | The western Sicilian sample changes from Carthage to Rome after the [First Punic War](https://www.worldhistory.org/First_Punic_War/). The Syracuse sample stays outside the Roman fill. Its unshaded location alone cannot identify its government. |
+| 31–30 BC | The Egyptian core retains its geometry while the controller changes from the Ptolemies to Rome. [Roman Egypt](https://www.metmuseum.org/essays/roman-egypt) places annexation after Actium. |
+| 105–106 and 270–275 AD | The northern sample and the Dacia province record agree on annexation and removal. [Dacia](https://www.worldhistory.org/dacia/) describes a gradual withdrawal. The 271 cutoff remains approximate. |
+| 117–118 AD | The 117 campaign outline includes the Ctesiphon sample. The solid map uses a later reduced frontier as a proxy. The outline disappears in 118. [Hadrian’s Travels](https://www.worldhistory.org/article/1892/hadrians-travels/) distinguishes maximum reach from withdrawal. The solid year-end layer makes no maximum-area claim. |
+| 394–395 AD | The Rome and Anatolia samples shift from the same Roman controller to separate western and eastern courts. [The Met](https://www.metmuseum.org/essays/the-roman-empire-27-b-c-393-a-d) documents the succession after Theodosius. |
+| 438–439 AD | The Carthage city record changes from western to Vandal control with the [capture of Carthage](https://www.worldhistory.org/timeline/Vandals/). City ownership is independent of the generalized African outline. |
+| 475–476 AD | Western control in Italy ends under the atlas convention. The eastern sample continues under the eastern court. The notes retain [Nepos’s competing claim](https://www.worldhistory.org/Western_Roman_Empire/). The endpoint leaves unresolved Italian control unassigned. |
+
+**Data and attribution**
+
+A fresh build from the pinned local inputs reproduced the political data, manifest and coverage report byte for byte. All 373 political and campaign geometries passed GEOS validity checks. Generation checked 983 contemporaneous pairs for overlapping interiors. The year index matched direct resolution across all civil years in reverse. No historical assets were changed.
+
+- [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) supplies public-domain physical geography. Modern coastlines are a reference surface.
+- [Cliopatria v0.2.2](https://zenodo.org/records/24518977) lists Ed Chalstrey and James Bennett and CC BY 4.0. Preserve author credit, release links, change notices and the manifest.
+- [Pleiades](https://pleiades.stoa.org/downloads) supplies the CC BY 3.0 places. Keep the individual location links, creators and rights in the settlement index.
+- [AWMC](https://github.com/AWMC/geodata) lists ODbL 1.0 and OpenStreetMap provenance. The preview serves the original independent 200 AD dataset and license alongside the attribution. Named reference sites remain separate from the anonymous linework.
+
+**Regression results**
+
+- JDK 21, Node 22.20, Vite 8.0.5. Maven passed three tests. The frontend passed both Node scripts, 64 Vitest tests, lint and the production build. Main JS is 146.92 kB gzip. V2 JS is 26.48 kB gzip and V2 CSS is 5.17 kB gzip. The lazy route exceeds the original 16 kB review threshold. Home and V1 requested no atlas bundle or data.
+- The [repeatable browser suite](../react-frontend/scripts/atlas/README.md#production-build-regression-checks) passed on local Chrome at 1440 × 1000 and emulated 390 × 844. It covered both home links, year selection and history, deep links, refresh, layer controls, fullscreen and keyboard focus, touch selection, reduced motion, offline playback after loading, ten classic stages, both lightboxes, periods, local and global search, Markdown and internal links. All 13 distinct event articles and five biographies opened with rendered content against Spring Boot. A separate 320 px layout check found no horizontal overflow.
+- Simulated missing geographic, political and provincial responses recovered on retry. Blocking the lazy JavaScript chunk still allowed navigation to the classic map. An explicit JSON Accept header kept missing data requests out of Vite’s HTML fallback. The three map assets and accompanying manifests, coverage, AWMC notices and license matched local files. All three data requests returned 304 during conditional revalidation. Vite preview served 4,544,980 bytes uncompressed on cold load. A cold offline launch is unsupported.
+
+**Release checklist**
+
+1. Review the [branch routing configuration](../react-frontend/vercel.json) against the hosting project. It assumes `react-frontend` as the root, Vite output in `dist`, the application at the domain root and a configured `VITE_API_BASE_URL`. Keep API and data requests outside the [SPA rewrites](https://vercel.com/docs/frameworks/frontend/vite). Confirm existing project overrides before rollout.
+2. On an authorized hosted preview, reload both maps, a signed year URL, a period, a figure and an event. Confirm real API access. Inspect the response MIME, [compression](https://vercel.com/docs/compression), [cache headers](https://vercel.com/docs/headers/cache-control-headers) and conditional requests. The branch requests a one-day browser cache for the versioned GeoJSON files with revalidation after expiry. Use a new release path for changed data. Confirm missing files return 404. Vite preview does not exercise Vercel’s edge configuration.
+3. Check pinch, drag, fullscreen, focus return and playback on physical mobile hardware and another engine. Review uncertain historical regions, claims and source obligations with specialists. Record these findings before a release decision. This implementation was verified locally only.
+4. Obtain explicit release approval before merging or deploying. The original map remains accessible at `/historical-map`. For immediate rollback of the home entry and routing integration, revert `cbc3416` and rebuild. To remove the entire Phase 7 change, revert the documentation update, `ac91116`, `cbc3416` and `55a813b` in that order. Phase 6 ends at `49ebf55`.
 
 ## 8. Contributor workflow and remaining risks
 
