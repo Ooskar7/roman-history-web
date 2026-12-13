@@ -82,3 +82,22 @@ git diff --exit-code -- public/atlas/political-v2
 - [places.json](places.json) contains site key, [Pleiades v4.1](https://github.com/isawnyu/pleiades.datasets/releases/tag/v4.1) ID, display name, inclusive display dates and context. Each new site requires a reviewed JSON file in the temporary pleiades directory. Retain all creator, contributor and rights metadata. See [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The atlas uses the first certain representative point from the pinned ancient locations, excluding modern Antakya. Rome, Athens, Syracuse, Ephesus and Constantinople use reviewed city-scale representative points from the gazetteer. No box centroid is calculated. These editorial windows are deliberately selective and cannot establish continuous occupation, a precise foundation date or territorial control. Site-specific ownership requires a separate cited rule.
 - The [AWMC provincial line layer](../../public/atlas/awmc-200/README.md) is shipped unchanged with its own license and download link. Keep it independent. Its ca. AD 200 lines are projected on the same base only for that year. The post-Diocletian file has no securely established single year here and is excluded. No named province polygons were inferred.
 - The [Phase 5 report](../../../docs/HISTORICAL_MAP_V2_PLAN.md#phase-5-results) lists representative checks and exclusions. For a new release, retain previous assets and update the loader version, audit, manifest, coverage counts and transition tests together.
+
+## Production build regression checks
+
+The [preview check](check_preview.py) exercises the built application against a running local Spring Boot service. It uses Python Playwright and installed Chrome. It does not publish the build. The optional test dependency is separate from the GIS environment and the web bundle.
+
+1. From `backend/`, run `mvn test` and start `mvn spring-boot:run -Dspring-boot.run.arguments=--server.address=127.0.0.1` with JDK 21.
+2. From `react-frontend/`, run `npm ci`, `npm run lint`, `npm test` and `VITE_API_BASE_URL=http://localhost:8080/api npm run build` with Node 22.20. Start `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort`.
+3. In a separate shell in `react-frontend/`, run the following with a temporary virtual environment or reuse an existing Playwright installation.
+
+```sh
+work=$(mktemp -d)
+python3 -m venv "$work/venv"
+"$work/venv/bin/python" -m pip install playwright==1.51.0
+"$work/venv/bin/python" scripts/atlas/check_preview.py
+```
+
+The check loads both map routes from home at desktop and emulated mobile sizes. It tests a comparison, Back, a direct URL and refresh, layer switches, fullscreen, focus return, offline playback after loading, all ten classic stages, search, article links and lightboxes. It also checks the built files against the public originals, conditional requests, a missing data URL, independent layer retries and a blocked JavaScript chunk. Use `--base http://127.0.0.1:PORT` for another local preview port. Run without Python's optimization flag so assertions stay enabled.
+
+Vite preview and Vercel handle routing and caching separately. See the [release checklist](../../../docs/HISTORICAL_MAP_V2_PLAN.md#phase-7-results) for hosted checks and rollback.
