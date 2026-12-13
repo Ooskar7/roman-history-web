@@ -4,6 +4,7 @@ import Layout from "../components/Layout";
 import usePlayback from "../hooks/usePlayback";
 import Timeline from "../components/HistoricalMapV2/Timeline";
 import MapViewport from "../components/HistoricalMapV2/MapViewport";
+import AtlasGuide from "../components/HistoricalMapV2/AtlasGuide";
 import AtlasFullscreen from "../components/HistoricalMapV2/AtlasFullscreen";
 import { AtlasPanel, Evidence } from "../components/HistoricalMapV2/AtlasPanel";
 import useAtlasResource from "../hooks/useAtlasResource";
@@ -124,9 +125,10 @@ export default function HistoricalMapV2Page() {
             )}
             {state && <AtlasPanel selected={selected} select={select} layers={layers} state={state} playback={playback} chronology={politics.data.atlas.events} />}
           </div>
+          {state && map && <AtlasGuide playback={playback} />}
           {state && <Evidence state={state} />}
           <p className="atlas-note">
-            This preview uses modern physical geography. Coastlines, lakes and rivers may differ from those in antiquity.
+            The atlas uses modern coastlines, lakes and rivers. Political outlines are approximate and may span many years.
           </p>
         </AtlasFullscreen>
       </Layout>

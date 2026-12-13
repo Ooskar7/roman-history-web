@@ -106,7 +106,7 @@ test("fullscreen preserves camera, selection and year, traps focus and cleans up
   expect(document.activeElement).toBe(button("Exit fullscreen"));
   expect(document.body.style.overflow).toBe("hidden");
   expect(document.querySelector("nav").hasAttribute("inert")).toBe(true);
-  const last = dialog.querySelectorAll("details.atlas-evidence > summary")[1];
+  const last = [...dialog.querySelectorAll("details.atlas-evidence > summary")].at(-1);
   fireEvent.keyDown(button("Previous year"), { key: "Tab", shiftKey: true });
   expect(document.activeElement.tagName).toBe("SUMMARY");
   expect(document.activeElement).toBe(last);
@@ -133,4 +133,18 @@ test("fullscreen preserves camera, selection and year, traps focus and cleans up
   expect(document.body.style.overflow).toBe("auto");
   expect(wheel).toHaveBeenCalledWith("wheel", expect.any(Function));
   expect(outside).toHaveBeenCalledWith("pointerdown", expect.any(Function));
+});
+
+test("the historical comparisons navigate through the same timeline and return focus to the map", async () => {
+  const svg = await visit(200);
+  fireEvent.click(screen.getByText("Compare nine turning points"));
+  const link = await screen.findByRole("link", { name: /Hadrian’s Travels/ });
+  expect(link.getAttribute("href")).toBe("https://www.worldhistory.org/article/1892/hadrians-travels/");
+  const dates = within(link.closest("section"));
+  fireEvent.click(dates.getByRole("button", { name: "117 AD" }));
+  expect(svg.querySelector("[data-campaign]")).toBeTruthy();
+  expect(document.activeElement).toBe(svg.parentNode);
+  fireEvent.click(dates.getByRole("button", { name: "118 AD" }));
+  expect(svg.querySelector("[data-campaign]")).toBeNull();
+  expect(screen.getByRole("slider").getAttribute("aria-valuetext")).toBe("118 AD");
 });

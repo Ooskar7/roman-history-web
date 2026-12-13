@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { geoContains } from "d3-geo";
 import { expect, test } from "vitest";
+import { checkpoints } from "../../src/data/atlas/checkpoints";
 import { prepareProvinceLines } from "../../src/utils/atlas/politicalMap";
 import { forProjection, layerPath } from "../../src/utils/atlas/projection";
 import { createResolver, resolveState } from "../../src/utils/atlas/resolveState";
@@ -43,6 +44,26 @@ test("AWMC stays an independent dated line layer with one known empty feature", 
   expect(() => prepareProvinceLines(lines)).toThrow(/province/);
 });
 
+// The guide cites independent reading for each comparison. Require the
+// underlying change to have dated evidence even when a polygon disappears.
+test.each([
+  [[-754, -753], -753, "italy"],
+  [[-264], -264, "punic"],
+  [[-242, -241], -241, "punic"],
+  [[-31, -30], -30, "annexation"],
+  [[105, 106, 270, 271, 275], 271, "dacia"],
+  [[117, 118], 117, "trajan"],
+  [[394, 395], 395, "empire"],
+  [[438, 439], 439, "vandals"],
+  [[475, 476], 476, "late"],
+])("guide comparison %j links to dated evidence", (years, change, citation) => {
+  const guide = checkpoints.find((entry) => entry.years.includes(change));
+  expect(guide.years).toEqual(years);
+  expect(new URL(guide.url).protocol).toBe("https:");
+  const evidence = state(change).events.flatMap((event) => event.sources.map((s) => s.id));
+  expect(evidence).toContain(citation);
+});
+
 test("early Rome and its neighbors do not acquire imperial institutions", () => {
   for (const y of [-754, -753, -509, -396]) {
     expect(city(y, "roma")).toBeTruthy();
@@ -50,6 +71,8 @@ test("early Rome and its neighbors do not acquire imperial institutions", () => 
     expect(units(y)).toEqual([]);
   }
   expect(city(-396, "veii")).toBeTruthy();
+  expect(state(-754).events[0].sourceIds).toContain("italy");
+  expect(state(-753).events[0].summary).toMatch(/tradition/);
   expect(holds(-338, "rome")).toBe(true);
   expect(holds(-323, "alexander")).toBe(true);
   expect(holds(-322, "alexander")).toBe(false);
@@ -57,6 +80,7 @@ test("early Rome and its neighbors do not acquire imperial institutions", () => 
 
 test("peninsular Italy and the western Sicilian peace use separate dated evidence", () => {
   for (const point of [[12.49, 41.89], [14.2, 41], [16.5, 40.5]]) expect(at(-264, point)).toBe("rome");
+  expect(state(-264).events[0].summary).toMatch(/allies/);
   expect(at(-242, [12.55, 37.83])).toBe("carthage");
   expect(at(-241, [12.55, 37.83])).toBe("rome");
   expect(at(-241, [15.25, 37.12])).not.toBe("rome");
@@ -67,6 +91,9 @@ test("peninsular Italy and the western Sicilian peace use separate dated evidenc
   expect(units(-27)).toContain("Tarraconensis");
   expect(at(-31, [29, 30])).toBe("ptolemies");
   expect(at(-30, [29, 30])).toBe("rome");
+  const egypt = (year) => state(year).territories.find((t) => t.regionId === "egypt");
+  expect(egypt(-30).controlType).toBe("direct");
+  expect(egypt(-30).geometryId).toBe(egypt(-31).geometryId);
 });
 
 test("Dacia and the eastern campaign distinguish provincial control and maximum reach", () => {
@@ -79,6 +106,10 @@ test("Dacia and the eastern campaign distinguish provincial control and maximum 
     expect(at(year, point)).toBe("rome");
     expect(units(year)).toContain("Dacia");
   }
+  expect(state(106).provinces.find((unit) => unit.name === "Dacia").sourceIds).toContain("dacia");
+  expect(state(271).events[0].summary).toMatch(/approximate/);
+  expect(state(116).campaigns).toEqual([]);
+  expect(state(117).campaigns[0].sourceIds).toContain("trajan");
   const ctesiphon = [44.58, 33.09];
   expect(geoContains(forProjection(state(117).campaigns[0].feature.geometry), ctesiphon)).toBe(true);
   expect(at(117, ctesiphon)).toBe("parthia");
@@ -97,12 +128,15 @@ test("the breakaway states disappear at different dates and imperial cities chan
 });
 
 test("the two courts, Vandal capture and western endpoint have separate control assertions", () => {
+  for (const point of [[12.49, 41.89], [29.45, 40.5]]) expect(at(394, point)).toBe("rome");
   expect(holds(394, "east")).toBe(false);
   expect(at(395, [12.49, 41.89])).toBe("west");
   expect(at(395, [29.45, 40.5])).toBe("east");
   expect(city(438, "carthage").rule.controllerId).toBe("west");
   expect(city(439, "carthage").rule.controllerId).toBe("vandals");
-  expect(holds(475, "west")).toBe(true);
+  expect(at(475, [12.49, 41.89])).toBe("west");
+  expect(at(476, [29.45, 40.5])).toBe("east");
+  expect(state(476).events[0].summary).toMatch(/Nepos/);
   expect(holds(476, "west")).toBe(false);
   expect(holds(476, "east")).toBe(true);
   expect(holds(476, "franks")).toBe(true);

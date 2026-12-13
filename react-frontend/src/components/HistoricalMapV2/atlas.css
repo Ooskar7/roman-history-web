@@ -632,3 +632,19 @@
   .atlas-layers b { display: none; }
   .atlas-controls span { width: 3em; }
 }
+
+.atlas-comparisons button {
+  min-height: 44px;
+  margin: .2rem .4rem 0 0;
+  padding: .5rem .7rem;
+  font: bold .94rem Georgia, serif;
+  color: #68291f;
+  border: 1px solid #bd975d;
+  background: #fffaf0;
+  cursor: pointer;
+}
+.atlas-comparisons button:is(:hover, [aria-current]) {
+  color: #fff3d4;
+  background: #692b22;
+}
+.atlas-comparisons button[aria-current] { text-decoration: underline; }
