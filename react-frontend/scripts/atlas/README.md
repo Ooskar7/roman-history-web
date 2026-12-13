@@ -53,3 +53,32 @@ git diff --exit-code -- public/atlas/political-v1
 Edit [political.json](../../src/data/atlas/political.json) for entities, regions, dated control, relationships, events and citations. IDs must be unique within their collections. Each exclusive rule requires a region, geometry, controller, confidence, historical notes and evidence including the geometry source. A bounded unknown can omit the shape and must have a null controller. Contested rules need a null controller and at least two claimant IDs. An uncovered year always stays unassigned.
 
 Use signed civil dates without zero. The end of the selected year is the reference instant. The app’s validFrom is inclusive and validUntil exclusive. The end sentinel 477 closes the last selectable year. A continuation requires evidence. Keep relationship intervals within their subject’s control. For a new geometry version, add a selector under a new ID, rerun preprocessing and review intersections. Ownership edits on existing outlines need no GIS rebuild. Release new geometry or updated bundled credits under a new version. Add scoped tests immediately before, at and after the change, plus an uncovered year and a reverse seek.
+
+## Expanded release (Phase 5)
+
+The current loader uses [political-v2](../../public/atlas/political-v2/manifest.json). The pilot above remains a pinned input and regression fixture. Rerun the expanded build after changing any source data, including the pilot. Keep the temporary environment, Cliopatria archive and dependencies from the earlier steps. From the frontend directory, download the exact Pleiades inputs and check their hashes.
+
+```sh
+"$work/venv/bin/python" - "$work" <<'PY'
+import hashlib, json, pathlib, sys, urllib.request
+folder = pathlib.Path(sys.argv[1]) / "pleiades"
+folder.mkdir(exist_ok=True)
+manifest = json.loads(pathlib.Path("public/atlas/political-v2/manifest.json").read_text())
+for item in manifest["places"]:
+    url = item["url"]
+    data = urllib.request.urlopen(url, timeout=60).read()
+    if hashlib.sha256(data).hexdigest() != item["sha256"]:
+        raise ValueError(url)
+    (folder / url.split("/")[-1]).write_bytes(data)
+PY
+"$work/venv/bin/python" scripts/atlas/expand.py "$work"
+npm test
+git diff --exit-code -- public/atlas/political-v2
+```
+
+- [polities.json](polities.json) contains the POLITY names and inclusive windows to retain. The optional label is text, longitude and latitude. A label anchor must fall inside the dated source geometry. [expand.py](expand.py) checks the source hash, retains original dates and line numbers, applies the reviewed exceptions, orients polygons, rounds to five decimals and checks **every pair that coexists** for intersecting interiors with GEOS. The runtime rejects competing claims or newly concurrent pairs absent from this audit. Regenerate the data after changing dates. Relations and campaign references never participate in exclusive control.
+- The two source rows ending at the non-civil zero boundary (1034 and 1063) are clipped to 1 BC. Both succeeding rows start in 1 AD. Raw endpoints survive in `originalDates`. No date is shifted. The presentation uses civil years clipped to the atlas window. The [coverage report](../../public/atlas/political-v2/coverage.json) counts years with at least one active record, irrespective of how much area that record covers.
+- [history.json](history.json) has source tuples of ID, title, creator, URL and locator. Event tuples contain signed year, title, summary, space-separated source IDs, optional related site and optional event slug from the app registry. The ring marks an associated site, not a battlefield coordinate. Province tuples contain stable unit ID, dated name, inclusive first and last **display** years, reference site, source ID and scope note. One unit can have multiple non-overlapping names. Presence of an administrative name never determines political control. The gold diamond is drawn only when the related site is also displayed.
+- [places.json](places.json) contains site key, [Pleiades v4.1](https://github.com/isawnyu/pleiades.datasets/releases/tag/v4.1) ID, display name, inclusive display dates and context. Each new site requires a reviewed JSON file in the temporary pleiades directory. Retain all creator, contributor and rights metadata. See [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The atlas uses the first certain representative point from the pinned ancient locations, excluding modern Antakya. Rome, Athens, Syracuse, Ephesus and Constantinople use reviewed city-scale representative points from the gazetteer. No box centroid is calculated. These editorial windows are deliberately selective and cannot establish continuous occupation, a precise foundation date or territorial control. Site-specific ownership requires a separate cited rule.
+- The [AWMC provincial line layer](../../public/atlas/awmc-200/README.md) is shipped unchanged with its own license and download link. Keep it independent. Its ca. AD 200 lines are projected on the same base only for that year. The post-Diocletian file has no securely established single year here and is excluded. No named province polygons were inferred.
+- The [Phase 5 report](../../../docs/HISTORICAL_MAP_V2_PLAN.md#phase-5-results) lists representative checks and exclusions. For a new release, retain previous assets and update the loader version, audit, manifest, coverage counts and transition tests together.

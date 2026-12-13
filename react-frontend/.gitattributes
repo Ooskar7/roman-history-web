@@ -1,0 +1,2 @@
+# Preserve original whitespace and byte hashes of the third-party AWMC files.
+public/atlas/awmc-200/* -text whitespace=-trailing-space

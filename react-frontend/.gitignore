@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local atlas preprocessing
+scripts/atlas/__pycache__/
