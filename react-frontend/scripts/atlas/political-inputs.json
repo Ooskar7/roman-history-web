@@ -1,0 +1,13 @@
+{
+  "archive": "https://raw.githubusercontent.com/Seshat-Global-History-Databank/cliopatria/v0.2.2/cliopatria.geojson.zip",
+  "sha256": "20d8e38baf8ea958d149883bc9b8e10f72c703bfdc79cb655b4fe16534c2f003",
+  "retrieved": "2026-12-13",
+  "sourceId": "cliopatria",
+  "shapes": [
+    { "id": "egypt-core", "name": "Ptolemaic Kingdom", "from": -30, "through": -28 },
+    { "id": "rome-31", "name": "Roman Empire", "from": -31, "through": -31 },
+    { "id": "rome-30", "name": "Roman Empire", "from": -30, "through": -28 },
+    { "id": "judea", "name": "Judea", "from": -63, "through": -26 },
+    { "id": "nabataea", "name": "Nabataeans", "from": -50, "through": -28 }
+  ]
+}
