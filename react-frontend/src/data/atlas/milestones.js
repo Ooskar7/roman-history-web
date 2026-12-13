@@ -9,5 +9,5 @@ export const milestones = historicalMapStages.map(({ year, label, title }) => ({
   title: year === -754 ? "Foundation era" : title,
 }));
 
-// Shortcuts back to the reviewed pilot from years with no political overlay.
-export const featuredYears = [-31, -30, -29, -28];
+// Selected entry points for the years without territorial polygons.
+export const featuredYears = [-338, -241, 117, 395];

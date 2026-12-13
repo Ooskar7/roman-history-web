@@ -181,3 +181,6 @@
   .atlas-range input { appearance: auto; }
   .atlas-range input::-webkit-slider-thumb { appearance: auto; }
 }
+
+/* Keep the keyboard focus outline clear of the date labels below the rail. */
+.atlas-range input:focus-visible { outline-offset: -6px; }

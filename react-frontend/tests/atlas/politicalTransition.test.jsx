@@ -41,12 +41,29 @@ test("year changes synchronize the legend, paths and evidence without refetching
     .toBe("https://creativecommons.org/licenses/by/4.0/");
 
   fireEvent.click(screen.getByRole("button", { name: "Next milestone" }));
-  expect(screen.getByText(/No reviewed territorial coverage/)).toBeTruthy();
+  expect(territory("domain-rome")).toBeTruthy();
   expect(territory("egypt")).toBeNull();
-  expect(screen.queryByText(/Rome annexes Egypt/)).toBeNull();
-  expect(screen.queryByText(/Sources and border uncertainty/)).toBeNull();
+  expect(screen.queryByRole("heading", { name: "Rome annexes Egypt" })).toBeNull();
+  expect(screen.getByText(/Sources and border uncertainty · 27 BC/)).toBeTruthy();
 
-  fireEvent.click(screen.getByRole("button", { name: "31 BC" }));
+  const picker = screen.getByLabelText("Jump to event");
+  const jump = (label) => fireEvent.change(picker, {
+    target: { value: [...picker.options].find((o) => o.text.startsWith(label)).value },
+  });
+  jump("200 AD");
+  expect(map.querySelector(".atlas-province-lines")).toBeTruthy();
+  expect(map.querySelector('[data-site="dacia"]')).toBeTruthy();
+  jump("117 AD");
+  expect(map.querySelector(".atlas-province-lines")).toBeNull();
+  expect(map.querySelector("[data-campaign]")).toBeTruthy();
+  expect(screen.getByRole("link", { name: /Five Good Emperors/ }).getAttribute("href")).toBe("/event/25");
+  jump("754 BC");
+  expect(screen.getByText(/Early Rome is shown as a settlement/)).toBeTruthy();
+  expect(territory("domain-rome")).toBeNull();
+  expect(map.querySelector("[data-campaign]")).toBeNull();
+  expect(map.querySelector('[data-site="roma"]')).toBeTruthy();
+  expect(map.querySelector('[data-site="dacia"]')).toBeNull();
+  jump("31 BC");
   expect(territory("egypt").getAttribute("fill")).toBe(before);
   expect(territory("roman-extent").getAttribute("d")).toBe(rome);
   expect(screen.getByRole("img", { name: /31 BC/ })).toBe(map);
@@ -59,8 +76,8 @@ test("year changes synchronize the legend, paths and evidence without refetching
   expect(territory("egypt").getAttribute("fill")).not.toBe(before);
   expect(screen.getByRole("heading", { name: "Rome annexes Egypt" })).toBeTruthy();
   act(() => vi.advanceTimersByTime(3000));
-  expect(screen.getByText("No reviewed territorial coverage for 27 BC.")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "The Augustan settlement" })).toBeTruthy();
   expect(territory("egypt")).toBeNull();
   expect(map.querySelector("#atlas-land")).toBe(coast);
-  expect(request).toHaveBeenCalledTimes(2);
+  expect(request).toHaveBeenCalledTimes(3);
 });

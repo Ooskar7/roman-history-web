@@ -362,3 +362,73 @@
 
 .atlas-evidence li a { margin-right: 0; }
 .atlas-evidence summary { text-wrap: balance; }
+
+.atlas-cities {
+  stroke: #4a2a19;
+  stroke-width: 1.5;
+}
+.atlas-cities text {
+  font: bold 13px Georgia, serif;
+  fill: #402115;
+  stroke: #fff1ce;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.atlas-cities .atlas-event-ring {
+  stroke: #ffdd77;
+  stroke-width: 2.8;
+  fill: none;
+  filter: drop-shadow(0 0 1px #49231a);
+}
+.atlas-province-lines {
+  fill: none;
+  stroke: #f9d49b;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: .94;
+}
+.atlas-page figcaption ul {
+  flex-wrap: wrap;
+  gap: .75rem 1.1rem;
+}
+.atlas-page figcaption i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #562d21;
+  border-radius: 50%;
+  background: #fff5d5;
+}
+.atlas-page figcaption .atlas-key-unit {
+  border-radius: 0;
+  transform: rotate(45deg);
+  background: #ffda79;
+}
+.atlas-page figcaption .atlas-key-event {
+  border-color: #ffda79;
+  box-shadow: 0 0 0 1px #562d21;
+  background: #804433;
+}
+.atlas-panel { min-width: 0; }
+.atlas-panel a { color: #783126; }
+.atlas-event-picker {
+  width: 100%;
+  margin: .7rem 0 .45rem;
+  padding: .6rem;
+  min-height: 42px;
+  color: #68291f;
+  border: 1px solid #bd975d;
+  background: #fffaf0;
+  font: bold 1rem Georgia, serif;
+  cursor: pointer;
+}
+.atlas-panel .atlas-province-list { margin-bottom: 0; }
+.atlas-panel ul { gap: .45rem; }
+.atlas-place-index {
+  display: grid;
+  gap: 0 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+}
+.atlas-place-index summary { padding: .35rem 0; }
+.atlas-place-index details p { font-size: .85rem; }

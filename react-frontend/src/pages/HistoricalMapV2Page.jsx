@@ -7,7 +7,7 @@ import AtlasMap from "../components/HistoricalMapV2/AtlasMap";
 import { AtlasPanel, Evidence } from "../components/HistoricalMapV2/AtlasPanel";
 import useAtlasResource from "../hooks/useAtlasResource";
 import { loadPhysicalMap } from "../utils/atlas/physicalMap";
-import { loadPoliticalMap } from "../utils/atlas/politicalMap";
+import { loadPoliticalMap, loadProvinceLines } from "../utils/atlas/politicalMap";
 import { resolveState } from "../utils/atlas/resolveState";
 import "../components/HistoricalMapV2/atlas.css";
 
@@ -26,6 +26,8 @@ export default function HistoricalMapV2Page() {
   const { status, data: map, retry } = useAtlasResource(loadPhysicalMap);
   const politics = useAtlasResource(loadPoliticalMap);
   const state = useMemo(() => politics.data && resolveState(politics.data.atlas, year), [politics.data, year]);
+  const boundaries = useAtlasResource(loadProvinceLines);
+  const showDivisions = state?.year === 200;
   const credit = politics.data?.atlas.credit;
   const [fit, setFit] = useState(false);
   const viewport = useRef(null);
@@ -84,7 +86,7 @@ export default function HistoricalMapV2Page() {
                     <button type="button" onClick={retry}>Try again</button>
                   </div>
                 )}
-                {map && <AtlasMap map={map} state={state} paths={politics.data?.paths} />}
+                {map && <AtlasMap map={map} state={state} pathFor={politics.data?.pathFor} provinceLines={showDivisions && boundaries.data} />}
               </div>
             </div>
             <figcaption>
@@ -97,13 +99,28 @@ export default function HistoricalMapV2Page() {
                   </svg>
                   Rivers
                 </li>
+                {state && <li><i className="atlas-key-city" />Settlement</li>}
+                {state?.provinces.length > 0 && <li><i className="atlas-key-unit" />Province reference</li>}
+                {state?.events.some((event) => event.site) && <li><i className="atlas-key-event" />Related site</li>}
               </ul>
               <span>
                 <a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/">Natural Earth</a>
+                {state && <> · <a href="https://pleiades.stoa.org/">Pleiades</a> (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>)</>}
                 {credit && state.territories.length > 0 && (
                   <> · <a href={credit.url}>{credit.title}</a> (<a href={credit.licenseUrl}>{credit.license}</a>)</>
                 )}
               </span>
+              {showDivisions && boundaries.data && (
+                <span>Province lines circa 200 AD · <a href="https://github.com/AWMC/geodata">AWMC</a> ·
+                  {" "}© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> ·
+                  {" "}<a href="/atlas/awmc-200/LICENSE.txt">ODbL 1.0</a> ·
+                  {" "}<a href="/atlas/awmc-200/provinces.geojson">Download data</a>
+                </span>
+              )}
+              {showDivisions && boundaries.status === "loading" && <span role="status">Loading provincial divisions…</span>}
+              {showDivisions && boundaries.status === "error" && (
+                <span role="alert">Province lines unavailable. <button onClick={boundaries.retry}>Retry province lines</button></span>
+              )}
             </figcaption>
           </figure>
           {politics.status === "loading" && <p role="status">Loading territorial evidence…</p>}
@@ -113,7 +130,7 @@ export default function HistoricalMapV2Page() {
               <button type="button" onClick={politics.retry}>Retry historical layer</button>
             </div>
           )}
-          {state && <AtlasPanel state={state} seek={playback.seek} />}
+          {state && <AtlasPanel state={state} playback={playback} chronology={politics.data.atlas.events} />}
         </div>
         {state && <Evidence state={state} />}
         <p className="atlas-note">

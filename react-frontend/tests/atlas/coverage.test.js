@@ -1,0 +1,122 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { geoContains } from "d3-geo";
+import { expect, test } from "vitest";
+import { prepareProvinceLines } from "../../src/utils/atlas/politicalMap";
+import { forProjection, layerPath } from "../../src/utils/atlas/projection";
+import { resolveState } from "../../src/utils/atlas/resolveState";
+import { validateAtlas } from "../../src/utils/atlas/validate";
+import { indexToYear, YEAR_COUNT } from "../../src/utils/atlas/years";
+
+const read = (file) => readFileSync(`public/atlas/${file}`);
+const bytes = read("political-v2/territories.geojson");
+const data = JSON.parse(bytes);
+const atlas = validateAtlas(data.catalog, data);
+const state = (year) => resolveState(atlas, year);
+const holds = (year, id) => state(year).territories.some((r) => r.controllerId === id);
+const at = (year, point) => state(year).territories
+  .find((r) => geoContains(forProjection(r.feature.geometry), point))?.controllerId;
+const city = (year, site) => state(year).cities.find((p) => p.site === site);
+const units = (year) => state(year).provinces.map((p) => p.name);
+
+test("the published data, geometry, credits and year lookups are reproducible", () => {
+  const manifest = JSON.parse(read("political-v2/manifest.json"));
+  expect(manifest.sha256).toBe(createHash("sha256").update(bytes).digest("hex"));
+  expect(manifest.credit).toEqual(atlas.credit);
+  for (const f of data.features) {
+    expect(layerPath([f.geometry])).toMatch(/^M/);
+  }
+  for (let i = 0; i < YEAR_COUNT; i++) {
+    const { cities, territories, events } = state(indexToYear(i));
+    expect(cities.some((p) => p.site === "roma")).toBe(true);
+    expect(territories.every((r) => r.start <= i && r.end > i && r.sources.length)).toBe(true);
+    expect(events.every((e) => e.index === i && e.sources.length)).toBe(true);
+  }
+});
+
+test("AWMC stays an independent dated line layer with one known empty feature", () => {
+  const raw = read("awmc-200/provinces.geojson");
+  expect(createHash("sha256").update(raw).digest("hex")).toBe("62789827619f774997aa494c0f3b0b985e761b0308786e02bcc35e5644bab11b");
+  const lines = JSON.parse(raw);
+  expect(prepareProvinceLines(lines).match(/M/g)).toHaveLength(80);
+  lines.features[1].geometry.coordinates = [];
+  expect(() => prepareProvinceLines(lines)).toThrow(/province/);
+});
+
+test("early Rome and its neighbors do not acquire imperial institutions", () => {
+  for (const y of [-754, -753, -509, -396]) {
+    expect(city(y, "roma")).toBeTruthy();
+    expect(holds(y, "rome")).toBe(false);
+    expect(units(y)).toEqual([]);
+  }
+  expect(city(-396, "veii")).toBeTruthy();
+  expect(holds(-338, "rome")).toBe(true);
+  expect(holds(-323, "alexander")).toBe(true);
+  expect(holds(-322, "alexander")).toBe(false);
+});
+
+test("peninsular Italy and the western Sicilian peace use separate dated evidence", () => {
+  for (const point of [[12.49, 41.89], [14.2, 41], [16.5, 40.5]]) expect(at(-264, point)).toBe("rome");
+  expect(at(-242, [12.55, 37.83])).toBe("carthage");
+  expect(at(-241, [12.55, 37.83])).toBe("rome");
+  expect(at(-241, [15.25, 37.12])).not.toBe("rome");
+  expect(at(-147, [10, 36.8])).toBe("carthage");
+  expect(at(-146, [10, 36.8])).toBe("rome");
+  expect(city(-146, "carthage")).toBeUndefined();
+  expect(units(-28)).toContain("Hispania Citerior");
+  expect(units(-27)).toContain("Tarraconensis");
+  expect(at(-31, [29, 30])).toBe("ptolemies");
+  expect(at(-30, [29, 30])).toBe("rome");
+});
+
+test("Dacia and the eastern campaign distinguish provincial control and maximum reach", () => {
+  const point = [22.8, 45.52];
+  for (const year of [105, 271, 275]) {
+    expect(at(year, point)).not.toBe("rome");
+    expect(units(year)).not.toContain("Dacia");
+  }
+  for (const year of [106, 117, 270]) {
+    expect(at(year, point)).toBe("rome");
+    expect(units(year)).toContain("Dacia");
+  }
+  const ctesiphon = [44.58, 33.09];
+  expect(geoContains(forProjection(state(117).campaigns[0].feature.geometry), ctesiphon)).toBe(true);
+  expect(at(117, ctesiphon)).toBe("parthia");
+  expect(state(118).campaigns).toEqual([]);
+  expect(at(118, ctesiphon)).toBe("parthia");
+});
+
+test("the breakaway states disappear at different dates and imperial cities change names", () => {
+  expect(at(270, [31.25, 30])).toBe("palmyra");
+  expect(at(272, [31.25, 30])).toBe("rome");
+  expect(at(273, [2.35, 48.85])).toBe("gallic");
+  expect(at(274, [2.35, 48.85])).toBe("rome");
+  expect(city(329, "byzantium")).toBeTruthy();
+  expect(city(330, "byzantium")).toBeUndefined();
+  expect(city(330, "constantinople")).toBeTruthy();
+});
+
+test("the two courts, Vandal capture and western endpoint have separate control assertions", () => {
+  expect(holds(394, "east")).toBe(false);
+  expect(at(395, [12.49, 41.89])).toBe("west");
+  expect(at(395, [29.45, 40.5])).toBe("east");
+  expect(city(438, "carthage").rule.controllerId).toBe("west");
+  expect(city(439, "carthage").rule.controllerId).toBe("vandals");
+  expect(holds(475, "west")).toBe(true);
+  expect(holds(476, "west")).toBe(false);
+  expect(holds(476, "east")).toBe(true);
+  expect(holds(476, "franks")).toBe(true);
+});
+
+test.each([
+  ["bad coordinate", (c) => { c.places[0].coordinates[0] = 181; }, /settlement/],
+  ["duplicate site", (c) => { c.places[1].site = "roma"; }, /Overlapping site/],
+  ["overlapping names", (c) => { c.provinces[1].validUntil = -10; }, /Overlapping province/],
+  ["missing anchor", (c) => { c.provinces[1].anchor = "missing"; }, /province/],
+  ["bad article", (c) => { c.events[0].articleId = "event:missing"; }, /article/],
+  ["missing event site", (c) => { c.events[0].site = "constantinople"; }, /event/],
+])("rejects %s", (_, edit, error) => {
+  const catalog = structuredClone(data.catalog);
+  edit(catalog);
+  expect(() => validateAtlas(catalog, data)).toThrow(error);
+});

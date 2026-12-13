@@ -1,3 +1,4 @@
+import SettlementLayer from "./SettlementLayer";
 import PoliticalLayer from "./PoliticalLayer";
 import { memo } from "react";
 import { graticule, HEIGHT, WIDTH } from "../../utils/atlas/projection";
@@ -86,7 +87,7 @@ const WaterAndLabels = memo(function WaterAndLabels({ map }) {
   );
 });
 
-const AtlasMap = memo(function AtlasMap({ map, state, paths }) {
+const AtlasMap = memo(function AtlasMap({ map, state, pathFor, provinceLines }) {
   const subject = state?.territories.length ? "Political map" : "Physical geography";
   return (
     <svg
@@ -104,8 +105,12 @@ const AtlasMap = memo(function AtlasMap({ map, state, paths }) {
           : "The map shows modern coastlines, rivers and lakes without political borders."}
       </desc>
       <Geography map={map} />
-      {state?.territories.length > 0 && <PoliticalLayer state={state} paths={paths} />}
+      {state?.territories.length > 0 && <PoliticalLayer state={state} pathFor={pathFor} />}
+      {provinceLines && (
+        <path className="atlas-province-lines" d={provinceLines} clipPath="url(#atlas-shore)" />
+      )}
       <WaterAndLabels map={map} />
+      {state && <SettlementLayer cities={state.cities} />}
     </svg>
   );
 });

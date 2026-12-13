@@ -3,6 +3,7 @@ function Territory({ territory, path }) {
   const contested = controlType === "contested";
   const client = relationships.some((relation) => relation.kind === "client");
   const [x, y] = path.center;
+  const label = region.mapLabel ?? territory.feature.properties.label;
   return (
     <g data-region={region.id} data-controller={controller?.id}>
       <path
@@ -15,14 +16,14 @@ function Territory({ territory, path }) {
         strokeWidth="1.1"
       />
       {(client || contested) && <path d={path.d} fill="url(#atlas-hatch)" />}
-      {region.mapLabel && (
-        <text x={x} y={y} className="atlas-region-label" textAnchor="middle">{region.mapLabel}</text>
+      {label && (
+        <text x={x} y={y} className="atlas-region-label" textAnchor="middle">{label}</text>
       )}
     </g>
   );
 }
 
-export default function PoliticalLayer({ state, paths }) {
+export default function PoliticalLayer({ state, pathFor }) {
   return (
     <g clipPath="url(#atlas-shore)">
       <defs>
@@ -31,7 +32,11 @@ export default function PoliticalLayer({ state, paths }) {
         </pattern>
       </defs>
       {state.territories.map((territory) => (
-        <Territory key={territory.region.id} territory={territory} path={paths.get(territory.geometryId)} />
+        <Territory key={territory.region.id} territory={territory} path={pathFor(territory.feature)} />
+      ))}
+      {state.campaigns.map((campaign) => (
+        <path key={campaign.id} data-campaign={campaign.id} d={pathFor(campaign.feature).d}
+          fill="none" stroke="#57221b" strokeWidth="2.5" strokeDasharray="6 4" />
       ))}
     </g>
   );

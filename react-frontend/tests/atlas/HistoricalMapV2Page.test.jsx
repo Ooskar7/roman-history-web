@@ -6,7 +6,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import App from "../../src/App";
 
 const asset = "/atlas/physical-v1/base.geojson";
-const territories = "/atlas/political-v1/territories.geojson";
+const territories = "/atlas/political-v2/territories.geojson";
 
 afterEach(() => {
   cleanup();
@@ -29,7 +29,8 @@ test("V2 shares the load, handles failures, retries and preserves the SVG on lay
   window.history.replaceState({}, "", "/historical-map-v2");
   render(<StrictMode><App /></StrictMode>);
   await screen.findByText("Drawing the physical map…");
-  expect(request).toHaveBeenCalledTimes(2);
+  expect(request).toHaveBeenCalledTimes(3);
+  expect(request).toHaveBeenCalledWith("/atlas/awmc-200/provinces.geojson");
   expect(request).toHaveBeenCalledWith(asset);
   expect(request).toHaveBeenCalledWith(territories);
   pending.resolve(new Response(null, { status: 503 }));
@@ -48,7 +49,7 @@ test("V2 shares the load, handles failures, retries and preserves the SVG on lay
   expect(screen.getByRole("button", { name: "Show detail" })).toBeTruthy();
   expect(svg.querySelector("#atlas-land")).toBe(land);
   expect(land.getAttribute("d")).toBe(path);
-  expect(request).toHaveBeenCalledTimes(5);
+  expect(request).toHaveBeenCalledTimes(6);
 
   fireEvent.click(screen.getByRole("link", { name: "Historical Political Map" }));
   expect(screen.getByRole("slider").value).toBe("0");

@@ -29,5 +29,16 @@ export function resolveState(atlas, year) {
     });
   }
   const events = nearbyEvents(atlas.events, year, 0);
-  return { year, label: formatYear(year), territories, gaps, events };
+  const holdings = atlas.cityControl.filter(active);
+  const provinces = atlas.provinces.filter(active);
+  const cities = atlas.places.filter(active).map((place) => ({
+    ...place,
+    rule: holdings.find((rule) => rule.site === place.site),
+    event: events.find((event) => event.site === place.site),
+    province: provinces.find((unit) => unit.anchor === place.site),
+  }));
+  return {
+    year, label: formatYear(year), territories, gaps, events, cities, provinces,
+    campaigns: atlas.campaigns.filter(active),
+  };
 }
