@@ -1,0 +1,127 @@
+[
+  {
+    "id":"rome","label":["Roman sphere",2.3,48.5],"name":"Roman sphere","color":"#a64332","sources":["republic","punic","empire"],
+    "series":[["Roman Republic",-337,-32],["Roman Empire",-27,394]],
+    "note":"Broad extent including alliances and dependencies. Shading does not establish uniform administration or continuous occupation."
+  },
+  {
+    "id":"west","label":["West",2.3,48.5],"name":"Western Roman administration","color":"#a64332","sources":["empire","late"],
+    "series":[["Western Roman Empire",395,475]],
+    "note":"The western court's approximate territorial reach. Settlements, raids and claims to authority overlap in this period."
+  },
+  {
+    "id":"east","label":["East",35,38.6],"name":"Eastern Roman administration","color":"#804463","sources":["empire"],
+    "series":[["Eastern Roman Empire",395,476]],
+    "note":"The eastern court survived the loss of the western throne. This outline cannot resolve all shifting Balkan frontiers."
+  },
+  {
+    "id":"carthage","name":"Carthage","color":"#336d72","sources":["punic"],
+    "series":[["Carthage",-650,-147]],
+    "note":"A maritime network of settlements and dependencies. The Punic Wars changed control within source intervals. Campaigns in Italy do not imply settled government."
+  },
+  {
+    "id":"assyria","label":["Assyria",42,36],"name":"Neo-Assyrian Empire","color":"#916344","sources":["levant"],
+    "series":[["Neo-Assyrian Empire",-754,-676]],
+    "note":"Selected early frames show the Assyrian sphere. The later Egyptian campaigns and the fall of the empire are omitted because the outlines mix dates and identities."
+  },
+  {
+    "id":"urartu","name":"Urartu","color":"#51737f","sources":["anatolia"],
+    "series":[["Kingdom of Urartu",-754,-701]],
+    "note":"Early Armenian highland kingdom. Later frames are omitted where the source series breaks."
+  },
+  {
+    "id":"lydia","name":"Lydia","color":"#6c774f","sources":["anatolia"],
+    "series":[["Lydia",-700,-551]],
+    "note":"Broad western Anatolian reach before the Persian conquest. Local autonomy and tributary ties are unresolved."
+  },
+  {
+    "id":"babylonia","label":["Babylonia",43,33],"name":"Neo-Babylonian Empire","color":"#896343","sources":["levant"],
+    "series":[["Neo-Babylonian Empire",-600,-541]],
+    "note":"Selected outlines after the Assyrian collapse. The last contested years before the Persian takeover are omitted."
+  },
+  {
+    "id":"saite","label":["Egypt",30,27],"name":"Saite Egypt","color":"#46787c","sources":["chronology"],
+    "series":[["Twenty-sixth Dynasty of Egypt",-615,-531]],
+    "note":"Only selected frames of the dynasty are represented. Source cutoffs do not define its accession or fall."
+  },
+  {
+    "id":"persia","label":["Persia",51,34],"name":"Achaemenid Persia","color":"#84639a",
+    "series":[["Achaemenid Empire",-550,-334]],
+    "note":"The empire comprised satrapies with different levels of local autonomy. Its collapse is left unshaded during Alexander's campaigns."
+  },
+  {
+    "id":"macedon","name":"Macedon","color":"#4d7296",
+    "series":[["Macedonian Empire",-500,-334],["Antigonid Macedonia",-277,-169]],
+    "note":"Selected royal outlines. The early frames cannot show each Greek city's relationship to Macedon. Successor kingdoms are separate."
+  },
+  {
+    "id":"alexander","label":["Macedonian rule",50,34],"name":"Alexander’s empire","color":"#4d7296","sources":["alexander"],
+    "series":[["Macedonian Empire",-323,-323]],
+    "note":"A single approximate reference for the realm inherited by Alexander's successors in 323 BC. The succession was disputed."
+  },
+  {
+    "id":"seleucids","label":["Seleucids",49,34],"name":"Seleucid kingdom","color":"#996742",
+    "series":[["Seleucid Empire",-301,-64]],
+    "note":"Royal reach varied greatly across this region. Source gaps in the final decades are retained."
+  },
+  {
+    "id":"ptolemies","label":["Egypt",30,27],"name":"Ptolemaic Kingdom","color":"#46787c","sources":["chronology"],
+    "series":[["Ptolemaic Kingdom",-301,-32]],
+    "note":"Selected Ptolemaic holdings including external possessions. The Egyptian core has separate evidence for the transition to Roman rule."
+  },
+  {
+    "id":"numidia","name":"Numidia","color":"#927135",
+    "series":[["Kingdom of Numidia",-197,-47]],
+    "note":"Generalized royal domain. The later outlines compress divisions between rulers and changes in Roman influence."
+  },
+  {
+    "id":"pontus","name":"Pontus","color":"#746032",
+    "series":[["Kingdom of Pontus",-281,-64]],
+    "note":"The Mithridatic kingdom. Later units with similar names are omitted."
+  },
+  {
+    "id":"parthia","label":["Parthia",51,34],"name":"Parthian Empire","color":"#7f6090",
+    "series":[["Parthian Empire",-239,223]],
+    "note":"Broad Arsacid sphere. Local rulers and shifting allegiance in Mesopotamia are unresolved."
+  },
+  {
+    "id":"nabataeans","name":"Nabataean Kingdom","color":"#736187","sources":["petra"],
+    "series":[["Nabataeans",-164,-32],["Nabataeans",-27,105]],
+    "note":"Approximate trading kingdom centered on Petra. Desert limits are particularly uncertain."
+  },
+  {
+    "id":"sasanians","label":["Persia",51,34],"name":"Sasanian Empire","color":"#426f66",
+    "series":[["Sasanian Empire",224,476]],
+    "note":"The model changes dynasties in 224. Control across the frontier with Rome fluctuated within these frames."
+  },
+  {
+    "id":"gallic","label":["Gallic Empire",2.3,48.5],"name":"Gallic Empire","color":"#48667d","sources":["crisis"],
+    "series":[["Gallic Empire",261,273]],
+    "note":"A breakaway Roman government. The outline is a partial reconstruction that omits its shifting claims in Hispania. The interval ends with Aurelian's reconquest."
+  },
+  {
+    "id":"palmyra","name":"Palmyrene rule","color":"#ad7438","sources":["crisis"],
+    "series":[["Palmyrene Empire",270,271]],
+    "note":"The earlier source frame is used as a proxy for Zenobia's expansion into Egypt and Syria, restricted to the years before Aurelian retook the east."
+  },
+  {
+    "id":"vandals","name":"Vandal kingdom","color":"#446877","sources":["vandals"],
+    "series":[["Vandal Kingdom",439,476]],
+    "note":"The kingdom held Carthage from 439. Island shading reflects uneven maritime reach and raids, not uninterrupted provincial government."
+  },
+  {
+    "id":"visigoths","name":"Visigothic kingdom","color":"#5f794e",
+    "series":[["Visigothic Kingdom",426,476]],
+    "note":"The boundaries are schematic. Federation with Rome, military presence and later royal power are difficult to separate."
+  },
+  {
+    "id":"burgundy","name":"Burgundian kingdom","color":"#926640",
+    "series":[["Burgundian Kingdom",451,476]],
+    "note":"An approximate settlement zone within the former western sphere. The settlement agreement did not create a surveyed national frontier."
+  },
+  {
+    "id":"franks","name":"Frankish kingdom","color":"#576883",
+    "series":[["Kingdom of the Franks",462,476]],
+    "note":"Only the small royal domain represented in the source is shaded. Frankish communities extended beyond it."
+  }
+]

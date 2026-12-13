@@ -1,0 +1,113 @@
+{
+  "release": "political-v1",
+  "sources": [
+    {
+      "id": "cliopatria",
+      "title": "Cliopatria v0.2.2",
+      "creator": "Ed Chalstrey and James Bennett, Seshat Global History Databank",
+      "url": "https://doi.org/10.5281/zenodo.24518977",
+      "locator": "POLITY features in cliopatria.geojson, 25 November 2026",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Selected outlines, standardized ring direction and rounded coordinates. Political assignments are editorial interpretations."
+    },
+    {
+      "id": "chronology",
+      "title": "Egypt, 1000 B.C.–1 A.D.",
+      "creator": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/toah/ht/04/afe",
+      "locator": "Key events, 31 BC entry (October 2000)"
+    },
+    {
+      "id": "annexation",
+      "title": "Roman Egypt",
+      "creator": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/essays/roman-egypt",
+      "locator": "Opening two paragraphs on annexation and administration (October 2000)"
+    },
+    {
+      "id": "herod",
+      "title": "Herod the Great",
+      "creator": "Mark Cartwright, World History Encyclopedia",
+      "url": "https://www.worldhistory.org/Herod_the_Great/",
+      "locator": "Introduction and accession to the throne (12 September 2016)"
+    },
+    {
+      "id": "petra",
+      "title": "Nabataean Kingdom and Petra",
+      "creator": "Department of Ancient Near Eastern Art, The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/essays/nabataean-kingdom-and-petra",
+      "locator": "Opening paragraphs on the kingdom and its extent (October 2000)"
+    }
+  ],
+  "entities": [
+    { "id": "rome", "name": "Rome", "color": "#a64332" },
+    { "id": "ptolemies", "name": "Ptolemaic Kingdom", "color": "#46787c" },
+    { "id": "herodian", "name": "Herodian kingdom", "color": "#c08a32" },
+    { "id": "nabataeans", "name": "Nabataean Kingdom", "color": "#736187" }
+  ],
+  "regions": [
+    { "id": "egypt", "name": "Egypt", "mapLabel": "Egypt" },
+    { "id": "roman-extent", "name": "Other Roman territories" },
+    { "id": "judea", "name": "Judea" },
+    { "id": "nabataea", "name": "Nabataea" }
+  ],
+  "control": [
+    {
+      "id": "egypt-before", "regionId": "egypt", "geometryId": "egypt-core",
+      "controllerId": "ptolemies", "controlType": "direct", "validFrom": -31, "validUntil": -30,
+      "sourceIds": ["cliopatria", "chronology", "annexation"], "confidence": "high",
+      "historicalNotes": "Egypt remained under Ptolemaic rule after Actium. The map uses the shared Egyptian core from the adjacent source frames. It omits the much wider territory grouped with the kingdom in the 31 BC frame."
+    },
+    {
+      "id": "egypt-after", "regionId": "egypt", "geometryId": "egypt-core",
+      "controllerId": "rome", "controlType": "direct", "validFrom": -30, "validUntil": -27,
+      "sourceIds": ["cliopatria", "annexation", "chronology"], "confidence": "high",
+      "historicalNotes": "Cliopatria still calls this shape the Ptolemaic Kingdom in 30–28 BC. We use its outline only. The Met dates the start of direct Roman rule to 30 BC."
+    },
+    {
+      "id": "rome-before", "regionId": "roman-extent", "geometryId": "rome-31",
+      "controllerId": "rome", "controlType": "polity", "validFrom": -31, "validUntil": -30,
+      "sourceIds": ["cliopatria"], "confidence": "low",
+      "historicalNotes": "This partial western outline reflects the source’s division of the Roman world during civil war. Eastern territories omitted here cannot be assigned from this frame alone."
+    },
+    {
+      "id": "rome-after", "regionId": "roman-extent", "geometryId": "rome-30",
+      "controllerId": "rome", "controlType": "polity", "validFrom": -30, "validUntil": -27,
+      "sourceIds": ["cliopatria"], "confidence": "medium",
+      "historicalNotes": "This broad reconstruction groups Roman territories together. Changes from the civil war frame do not establish new conquests or uniform provincial administration."
+    },
+    {
+      "id": "herodian-rule", "regionId": "judea", "geometryId": "judea",
+      "controllerId": "herodian", "controlType": "polity", "validFrom": -31, "validUntil": -27,
+      "sourceIds": ["cliopatria", "herod"], "confidence": "medium",
+      "historicalNotes": "Herod retained local rule. The source uses one outline over several decades and cannot resolve individual territorial grants."
+    },
+    {
+      "id": "nabataean-rule", "regionId": "nabataea", "geometryId": "nabataea",
+      "controllerId": "nabataeans", "controlType": "polity", "validFrom": -31, "validUntil": -27,
+      "sourceIds": ["cliopatria", "petra"], "confidence": "medium",
+      "historicalNotes": "Petra was the center of this trading kingdom. Its desert margins are approximate."
+    }
+  ],
+  "relationships": [
+    {
+      "id": "herod-rome", "regionId": "judea", "subjectId": "herodian", "counterpartId": "rome",
+      "kind": "client", "validFrom": -31, "validUntil": -27,
+      "sourceIds": ["herod"], "confidence": "high",
+      "historicalNotes": "Herod governed Judea as a client king of Rome."
+    }
+  ],
+  "events": [
+    {
+      "id": "actium", "year": -31, "regionId": "egypt", "title": "The Battle of Actium",
+      "summary": "Octavian defeated Antony and Cleopatra at Actium. Egypt remained under Ptolemaic rule at the end of the year.",
+      "sourceIds": ["chronology"]
+    },
+    {
+      "id": "annexation", "year": -30, "regionId": "egypt", "title": "Rome annexes Egypt",
+      "summary": "A year after his victory at Actium, Octavian ended the Ptolemaic monarchy and brought Egypt under direct Roman rule.",
+      "sourceIds": ["annexation", "chronology"]
+    }
+  ]
+}

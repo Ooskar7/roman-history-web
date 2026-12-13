@@ -7,7 +7,6 @@ function ExpandableImage({
   caption,
   className,
   imageClassName,
-  hint,
   loading,
   ...imageProps
 }) {
@@ -30,7 +29,6 @@ function ExpandableImage({
           className={imageClassName}
           loading={loading}
         />
-        {hint && <span className="expandable-image-hint">{hint}</span>}
       </button>
 
       {isOpen && (

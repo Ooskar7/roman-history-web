@@ -1,0 +1,55 @@
+{
+  "release": "political-v1",
+  "asset": "territories.geojson",
+  "sha256": "da6c63a3d8d14b2cb4f4399e54f2e2aa27d25bf6c237a579750eeb7efbf2371e",
+  "bytes": 42937,
+  "processing": "scripts/atlas/political.py",
+  "source": {
+    "archive": "https://raw.githubusercontent.com/Seshat-Global-History-Databank/cliopatria/v0.2.2/cliopatria.geojson.zip",
+    "sha256": "20d8e38baf8ea958d149883bc9b8e10f72c703bfdc79cb655b4fe16534c2f003",
+    "retrieved": "2026-12-13",
+    "sourceId": "cliopatria",
+    "shapes": [
+      {
+        "id": "egypt-core",
+        "name": "Ptolemaic Kingdom",
+        "from": -30,
+        "through": -28
+      },
+      {
+        "id": "rome-31",
+        "name": "Roman Empire",
+        "from": -31,
+        "through": -31
+      },
+      {
+        "id": "rome-30",
+        "name": "Roman Empire",
+        "from": -30,
+        "through": -28
+      },
+      {
+        "id": "judea",
+        "name": "Judea",
+        "from": -63,
+        "through": -26
+      },
+      {
+        "id": "nabataea",
+        "name": "Nabataeans",
+        "from": -50,
+        "through": -28
+      }
+    ]
+  },
+  "credit": {
+    "id": "cliopatria",
+    "title": "Cliopatria v0.2.2",
+    "creator": "Ed Chalstrey and James Bennett, Seshat Global History Databank",
+    "url": "https://doi.org/10.5281/zenodo.24518977",
+    "locator": "POLITY features in cliopatria.geojson, 25 November 2026",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected outlines, standardized ring direction and rounded coordinates. Political assignments are editorial interpretations."
+  }
+}

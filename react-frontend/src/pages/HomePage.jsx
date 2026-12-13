@@ -29,11 +29,12 @@ function HomePage() {
         <div className="card home-feature-card">
           <h2>Historical Political Map</h2>
           <p>
-            Explore how Roman territory changed from the city's foundation to the
-            fall of the Western Roman Empire.
+            Explore the Roman world from 754 BC to 476 AD. Play through the years,
+            select a territory or city, and compare nine turning points with their sources.
+            Borders are approximate and often span several years.
           </p>
-          <Link to="/historical-map" className="button-link">
-            Open Historical Political Map
+          <Link to="/historical-map-v2" className="button-link">
+            Open interactive atlas
           </Link>
         </div>
         <section className="card home-feature-card" aria-labelledby="roman-games-title">

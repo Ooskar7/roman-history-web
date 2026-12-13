@@ -1,0 +1,149 @@
+{
+  "release": "political-v2",
+  "asset": "territories.geojson",
+  "sha256": "c1e59034d3f0f2b126d97b2a71faa01753412c4813319e8ebf14ccb77cb0267e",
+  "bytes": 3824267,
+  "processing": "scripts/atlas/expand.py",
+  "archive": "https://raw.githubusercontent.com/Seshat-Global-History-Databank/cliopatria/v0.2.2/cliopatria.geojson.zip",
+  "archiveHash": "20d8e38baf8ea958d149883bc9b8e10f72c703bfdc79cb655b4fe16534c2f003",
+  "credit": {
+    "id": "cliopatria",
+    "title": "Cliopatria v0.2.2",
+    "creator": "Ed Chalstrey and James Bennett, Seshat Global History Databank",
+    "url": "https://doi.org/10.5281/zenodo.24518977",
+    "locator": "POLITY features in cliopatria.geojson, 25 November 2026",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected and rounded historical outlines. Some dates are reassigned, a campaign footprint is separated, and third- and fifth-century frames are edited. See individual notes."
+  },
+  "places": [
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/1/2/8/3/128376.json",
+      "sha256": "9af183a96ae660bc8e067df75e9a36670b99c780af46298119e059b9901910c9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/1/4/8/1/148127.json",
+      "sha256": "092397ce46646f3e504a5546a7ac1af92979bb30d404786cd96c7e4c67166218"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/1/6/7/7/167717.json",
+      "sha256": "3d9ab852ec2fcf815b45f4db053e6d01ee02d90012f090ff2674ba7f32bda444"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/1/7/7/4/177434.json",
+      "sha256": "6962034cb7b11ff9e68dfcccca2c43089920637a8c5f5fb13d4609b944adbff4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/2/0/7/4/207425.json",
+      "sha256": "cf139c8adf6ce1a37628217a6e87af9be9f277ed81a50ee3ce58145fcb5181a7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/2/0/7/5/207527.json",
+      "sha256": "5d582e59d9ecd2ff238940ba8b18b3ff3017ff271b3e5ffdd67e24ff80d37eca"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/2/4/6/3/246349.json",
+      "sha256": "504d5ea644df7207038e131ef54673f83b3fa29f5caeeb54955402db59f07075"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/2/4/6/6/246694.json",
+      "sha256": "ba5bc099e44268e7036e3755260accbebb5b536d19a2d5ff3652106b9b7dd850"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/2/5/6/1/256128.json",
+      "sha256": "ec7ca0e57faade2fe351f486bbf2e99e5531f45b434c6003bc594f23386ba203"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/2/6/5/8/265849.json",
+      "sha256": "54038ce1d3ec1fa692e4b49d74b3213f1cf53bce483b6e4b6e224f7491e9805d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/3/1/4/9/314921.json",
+      "sha256": "21c7474596b8dfe4b65afda98e4743798023f6d9e0507ea55edf6e090a3bef44"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/3/4/4/4/344448.json",
+      "sha256": "c5ff04aa6dabe23f4b10a723d77645efe80ec109757439431c3a7bfb25931501"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/3/9/3/4/393480.json",
+      "sha256": "020b5a2882be3dabb9cc6cd819b2f270dd7c98d6150615a4b7e43064caa01183"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/4/2/3/0/423025.json",
+      "sha256": "161eba49039c91fa0f3ef21caed4b627e464f78891ac9290878e9d45c8dee01b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/4/2/3/1/423116.json",
+      "sha256": "8581d3cf4ee3851482694e037a6b2f8a370058c04ca0952185b93b323f91d9e3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/4/3/2/7/432725.json",
+      "sha256": "4d7a4f041d23e922c6b4c251282857bbf469560cf2e917afd8798eb5eda48857"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/4/6/2/5/462503.json",
+      "sha256": "9d9e1e98df419859dc3be53dd24022a5dc46a52ca6a731e87667a73662870cd7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/4/9/1/6/491687.json",
+      "sha256": "3e0b1cdbe45d17520c30f9c0ab0467709bbab81f67fa637c9b88c92d49e18f10"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/5/2/0/9/520985.json",
+      "sha256": "a4881d834e74bd456dac9347b4bd7a2ec0a458f8b15bc863618e23ccc6255895"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/5/2/0/9/520998.json",
+      "sha256": "19302bfbd609668beb0db866f89808f01936701a69345991d99152f9adb3b3e9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/5/3/0/7/530771.json",
+      "sha256": "2e1858e93b4b82d06f6ba5728c5719d9ee65ba5f9f8e2944d9510d2708f6f2f6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/5/7/9/8/579885.json",
+      "sha256": "002af0c2689d602b0e3fc4660dcd525c2f1a30db91b827e4850f305d106d3a9c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/5/9/9/6/599612.json",
+      "sha256": "ee88fd0aab89984dfd1fa430c135bdb794dec78e6b7f527456dd825c07e70643"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/6/5/8/3/658381.json",
+      "sha256": "8874e4b8650630019e7ab595c575c9c8ee03fbc38ddfec9e52393c1e60bdb45b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/6/6/8/3/668331.json",
+      "sha256": "77e9bd279125a53a68031d836ed89f800d0885c89a9d599f16a28d9a3bc12d2e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/6/9/7/7/697725.json",
+      "sha256": "359a67b06ac7e7a5f16b52a5b50d540f28ce9a1a8a4756c581e2937fc5727884"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/7/2/7/0/727070.json",
+      "sha256": "181d8f42991aa988d5f70b7ec253fa2870ee4c1fbfb84df5062e52a163e43b16"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/7/3/6/9/736963.json",
+      "sha256": "bfaf3246d91a96be805fac8fd3f4080b2ab202018a57fc9e204ecc2f8c0378d5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/7/9/5/79574.json",
+      "sha256": "731a96bc45f02f3a4385d6ba0ac6648f470be38a302036a628ddd035666ec951"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/8/9/3/9/893951.json",
+      "sha256": "4352818f16ae299fe50d82a9029b66f0b1cf92b8a93e55a0bb437672ecb2fec9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/8/9/3/9/893976.json",
+      "sha256": "d0b77e7d002adee68475f5e66e5096be6656e5054faa6a71f68a648654c7b201"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/json/9/2/2/6/922695.json",
+      "sha256": "16020a5472813fc89d6cfd4bc61105cd0119837232fad24682562a59a2f7781a"
+    }
+  ]
+}

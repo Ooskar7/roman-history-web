@@ -1,0 +1,56 @@
+[
+  {
+    "from": -754,
+    "through": -510,
+    "years": 245,
+    "control": 245,
+    "provinces": 0,
+    "places": 245,
+    "eventYears": 2
+  },
+  {
+    "from": -509,
+    "through": -28,
+    "years": 482,
+    "control": 482,
+    "provinces": 184,
+    "places": 482,
+    "eventYears": 21
+  },
+  {
+    "from": -27,
+    "through": 234,
+    "years": 261,
+    "control": 261,
+    "provinces": 261,
+    "places": 261,
+    "eventYears": 9
+  },
+  {
+    "from": 235,
+    "through": 283,
+    "years": 49,
+    "control": 49,
+    "provinces": 49,
+    "places": 49,
+    "eventYears": 6
+  },
+  {
+    "from": 284,
+    "through": 394,
+    "years": 111,
+    "control": 111,
+    "provinces": 1,
+    "places": 111,
+    "eventYears": 4
+  },
+  {
+    "from": 395,
+    "through": 476,
+    "years": 82,
+    "control": 82,
+    "provinces": 0,
+    "places": 82,
+    "eventYears": 8
+  }
+]
