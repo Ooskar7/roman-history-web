@@ -1,16 +1,16 @@
 # Historical Political Map V2 — development plan
 
-**Phase 3 · 13 December 2026 · Political engine and first historical pilot complete**
+**Phase 4 · 13 December 2026 · Annual navigation and playback complete**
 
-Base commit `65c21f1` on `develop`. Local branch `feature/historical-map-v2`. The initial investigation below describes the pre-V2 checkout. See the [physical map](#phase-2-results) and [political pilot](#phase-3-results) for the implemented scope. No deployment.
+Base commit `65c21f1` on `develop`. Local branch `feature/historical-map-v2`. The initial investigation below describes the pre-V2 checkout. See the [physical map](#phase-2-results), [political pilot](#phase-3-results) and [timeline](#phase-4-results) for the implemented scope. No deployment.
 
 ## Decision and feasibility
 
 Build a separate, lazy-loaded `/historical-map-v2` page. Use React for state and SVG, D3 Geo for projection and path generation, and local, preprocessed GeoJSON. Start with Natural Earth physical geography. Pilot **Cliopatria** for political reconstructions, cross-check Roman snapshots against **AWMC**, and use curated **Pleiades** records for places. Keep V1 as the home page destination and fallback.
 
-All **1,230 years** can be selectable. The evidence supports a much smaller number of distinct political reconstructions. For example, a single Cliopatria Republic record spans 500–338 BC, across several expected changes. Its Roman Kingdom series begins in 750 BC. Even a detailed source for a conquest may establish a change of government without locating the frontier. Show dated evidence, explicitly bounded reconstructions and unknowns side by side. Do not tween borders, extend isolated snapshots indefinitely or turn V1 artwork into geometry.
+All **1,230 years** are selectable. The evidence supports a much smaller number of distinct political reconstructions. For example, a single Cliopatria Republic record spans 500–338 BC, across several expected changes. Its Roman Kingdom series begins in 750 BC. Even a detailed source for a conquest may establish a change of government without locating the frontier. Show dated evidence, explicitly bounded reconstructions and unknowns side by side. Do not tween borders, extend isolated snapshots indefinitely or turn V1 artwork into geometry.
 
-**Next decision** — review the 30 BC pilot at `/historical-map-v2` and decide whether to begin Phase 4. Public year controls and playback are deferred.
+**Next decision** — review playback from `/historical-map-v2?year=-31` and decide whether to begin Phase 5. Territorial evidence still covers 31–28 BC only.
 
 [Baseline](#baseline-on-the-existing-checkout) · [Datasets](#2-dataset-investigation) · [Architecture](#3-architecture-decisions) · [Data model](#4-data-contracts-and-chronology) · [Rendering](#5-geography-ingestion-and-presentation) · [Testing](#6-verification-and-historical-checks) · [Roadmap](#7-implementation-roadmap) · [Contributing](#8-contributor-workflow-and-remaining-risks)
 
@@ -267,7 +267,7 @@ Run `npm run dev` in `react-frontend` and open `/historical-map-v2`. The route i
 
 #### Phase 3 results
 
-The default preview is **year-end 30 BC**. The page accepts a test-selected signed year. No public timeline, playback, URL changes, provinces, cities or new API calls were introduced. See the [source review and rebuild procedure](../react-frontend/scripts/atlas/README.md#political-pilot) and [dated evidence](../react-frontend/src/data/atlas/political.json).
+Phase 3 opened at **year-end 30 BC** and accepted a test-selected signed year. The public timeline replaced that test prop in Phase 4. See the [source review and rebuild procedure](../react-frontend/scripts/atlas/README.md#political-pilot) and [dated evidence](../react-frontend/src/data/atlas/political.json).
 
 | Region | 31 BC | 30–28 BC | Limits |
 | --- | --- | --- | --- |
@@ -284,12 +284,27 @@ Two political builds produced identical SHA-256 values. Vite produced 46.11 kB o
 
 Chrome 158 against the local production preview reached the second animation frame after the Egypt path appeared in approximately 565 ms at 1440 × 1000 and 497 ms at emulated 390 × 844. These are single samples. The test-selected 31 BC view and the default 30 BC view had identical base land and Egypt path strings and different wider Roman outlines. Checked evidence disclosure, mobile fit/detail, political HTTP 503 recovery with the physical layer still visible, all V1 stages, lightbox dismissal and no atlas requests on home. Existing Node scripts, 26 Vitest tests, ESLint, production build and three Maven tests passed. No device lab, deployed host or exhaustive historical review.
 
-### Phase 4 — annual navigation and playback
+### Phase 4 — annual navigation and playback · complete
 
 - **Files and dependencies** — V2 page, Timeline, AtlasPanel, usePlayback, year and query helpers, milestones and tests. Reuse Router, React and the Phase 3 resolver.
 - **Work** — single index for range, BC/AD entry, year steps, Home/End and arrows, previous/next milestone, play/pause, speed and restart. Mark 754, 509, 264, 146, 44 and 27 BC and 117, 284, 395 and 476 AD proportionally. Use a separate accessible list for crowded labels. Validate a single signed integer `?year=-44` or `?year=117`, fallback to 754 BC on invalid input. Replace history during scrubbing/playback, commit explicit navigation and handle popstate. Stop on pause, unmount and final year. Start paused.
 - **Checks and acceptance** — exhaustive index and fake-clock tests plus real browser rapid scrubbing, deep links, keyboard, playback speed changes and mobile entry. Every year selects deterministically without zero, stale text, timer leaks, coastline changes or year-by-year requests.
 - **Limits and rollback** — many adjacent years share the same reconstruction. Revert timeline and URL integration, keeping the reviewed pilot.
+
+#### Phase 4 results
+
+- The [timeline](../react-frontend/src/components/HistoricalMapV2/Timeline.jsx) opens paused at **30 BC**. The range uses one-year steps, arrow keys and Home/End. Enter a positive number with BC or AD and press Enter or Go. Step through years or jump among the [ten V1 milestones](../react-frontend/src/data/atlas/milestones.js). The proportional marks have a separate select menu containing every label, including those omitted for space. The 754 BC bookmark identifies the foundation era.
+- [Playback](../react-frontend/src/hooks/usePlayback.js) advances one index per tick at 1, 2, 5 or 10 years per second. It crosses directly from 1 BC to 1 AD. Restart plays from 754 BC at the selected speed. Playback stops at 476 AD. Play at the endpoint starts over. Manual seeking and browser history navigation pause playback. The clock stops on unmount.
+- [Shareable URLs](../react-frontend/src/utils/atlas/yearQuery.js) use one canonical signed civil year. Try `?year=-31` or `?year=117`. Invalid or repeated values resolve to 754 BC and are replaced in place. Explicit year and milestone jumps create history entries. Scrubbing and playback replace the current entry. Continuous writes are limited to one per 400 ms, so the address bar can briefly trail the display. Pause or release the slider for the final shareable URL.
+- The SVG, accessible date, panel and citations use the same year-end result. The physical layers are memoized independently. Outside **31–28 BC** the political paths and pilot citations disappear. The panel offers shortcuts back to the four reviewed years. A milestone name provides navigation context only. No political data or V1 behavior changed.
+
+**Verification** — both existing Node scripts, 34 atlas tests, lint, production build and three Maven tests passed. [Tests](../react-frontend/tests/atlas/) cover all 1,230 year links, BC/AD, invalid dates, strict milestone neighbors, browser history, speed changes, pause, restart, the final year, cleanup in StrictMode and the 31/30 BC change during playback.
+
+Headless Chrome 158 against the local production preview passed keyboard, rapid drag, refresh, Back/Forward, mobile entry, evidence, layer retry, V1 and home checks. At eight viewport widths from 320 to 1440 CSS pixels the timeline fit without overlapping labels. Desktop and mobile emulation used the same computer. No physical touch device, other browser engine or deployed host was tested.
+
+On a 1440 × 1000 viewport, 80 synthetic range inputs cycling through 32–26 BC took 33.3 ms median and 34.4 ms p95 from dispatch to the second animation frame. A separate drag retained the same land path and browser history length. Only the two initial GeoJSON requests occurred. These local samples are a responsiveness check. The lazy V2 chunk measured 52.09 kB JS (19.38 kB gzip) and 11.81 kB CSS (3.38 kB gzip). JS increased 2.12 kB gzip from Phase 3 and remains above the original 16 kB review threshold. Main JS measured 146.67 kB gzip. No dependency was added.
+
+**Rollback** — revert `a7969f3` then `5f5ea38` to restore the fixed 30 BC page and retain the Phase 3 data and resolver.
 
 ### Phase 5 — historical coverage, provinces, neighbors and cities
 
