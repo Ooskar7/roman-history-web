@@ -3,7 +3,8 @@
 export function atlasLoader(url, prepare) {
   let pending;
   async function load() {
-    const response = await fetch(url);
+    // A missing file must not negotiate the SPA's HTML fallback.
+    const response = await fetch(url, { headers: { Accept: "application/geo+json, application/json" } });
     if (!response.ok || !/^application\/(geo\+)?json\b/i.test(response.headers.get("content-type"))) {
       throw new Error(`Atlas data unavailable: ${url}`);
     }

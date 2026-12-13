@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
+import AtlasBoundary from "./components/AtlasBoundary";
 import HomePage from "./pages/HomePage";
 import PeriodsPage from "./pages/PeriodsPage";
 import PeriodDetailPage from "./pages/PeriodDetailPage";
@@ -36,9 +37,11 @@ function App() {
         <Route
           path="/historical-map-v2"
           element={
-            <Suspense fallback={<p className="atlas-loading" role="status">Loading atlas…</p>}>
-              <HistoricalMapV2Page />
-            </Suspense>
+            <AtlasBoundary>
+              <Suspense fallback={<p className="atlas-loading" role="status">Loading atlas…</p>}>
+                <HistoricalMapV2Page />
+              </Suspense>
+            </AtlasBoundary>
           }
         />
       </Routes>

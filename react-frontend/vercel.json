@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/historical-map-v2", "destination": "/index.html" },
+    { "source": "/historical-map", "destination": "/index.html" },
+    { "source": "/periods", "destination": "/index.html" },
+    { "source": "/period/:id", "destination": "/index.html" },
+    { "source": "/event/:id", "destination": "/index.html" },
+    { "source": "/figure/:id", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/atlas/:release/:file.geojson",
+      "headers": [
+        { "key": "Content-Type", "value": "application/geo+json" },
+        { "key": "Cache-Control", "value": "public, max-age=86400, must-revalidate" }
+      ]
+    }
+  ]
+}

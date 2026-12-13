@@ -20,7 +20,7 @@ export default function AtlasGuide({ playback }) {
       <summary>Compare nine turning points</summary>
       {open && (
         <div className="atlas-evidence-body">
-          <p>These comparisons cover selected places and dates. Each year shows the best available reconstruction for year-end.
+          <p>These comparisons cover selected places and dates. The map uses year-end dates.
             An unchanged outline can reflect a gap between sources. Layer choices stay in effect when you jump.</p>
           <div className="atlas-place-index atlas-comparisons">
             {checkpoints.map(({ title, years, note, source, url }) => (

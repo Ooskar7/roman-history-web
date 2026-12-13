@@ -633,6 +633,9 @@
   .atlas-controls span { width: 3em; }
 }
 
+@media (min-width: 930px) {
+  .atlas-comparisons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .atlas-comparisons button {
   min-height: 44px;
   margin: .2rem .4rem 0 0;

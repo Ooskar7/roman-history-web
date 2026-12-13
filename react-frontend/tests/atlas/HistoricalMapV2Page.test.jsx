@@ -30,9 +30,9 @@ test("V2 shares the load, handles failures, retries and preserves the SVG on lay
   render(<StrictMode><App /></StrictMode>);
   await screen.findByText("Drawing the physical map…");
   expect(request).toHaveBeenCalledTimes(3);
-  expect(request).toHaveBeenCalledWith("/atlas/awmc-200/provinces.geojson");
-  expect(request).toHaveBeenCalledWith(asset);
-  expect(request).toHaveBeenCalledWith(territories);
+  for (const url of ["/atlas/awmc-200/provinces.geojson", asset, territories]) {
+    expect(request).toHaveBeenCalledWith(url, { headers: { Accept: "application/geo+json, application/json" } });
+  }
   pending.resolve(new Response(null, { status: 503 }));
   for (let count = 1; count <= 3; count++) {
     await screen.findByRole("alert");
@@ -57,12 +57,13 @@ test("V2 shares the load, handles failures, retries and preserves the SVG on lay
   expect(screen.getByRole("img", { name: /476 AD/ }).getAttribute("src")).toContain("rome-476-ad.png");
 });
 
-test("the home page still opens V1 and does not request map data", () => {
+test("home offers both maps and the original route loads no atlas data", () => {
   const request = vi.fn();
   vi.stubGlobal("fetch", request);
   window.history.replaceState({}, "", "/");
   render(<App />);
-  fireEvent.click(screen.getByRole("link", { name: "Open Historical Political Map" }));
+  expect(screen.getByRole("link", { name: "Open interactive atlas" }).getAttribute("href")).toBe("/historical-map-v2");
+  fireEvent.click(screen.getByRole("link", { name: "Original map · 10 stages" }));
   expect(window.location.pathname).toBe("/historical-map");
   expect(screen.getByRole("slider").max).toBe("9");
   expect(request).not.toHaveBeenCalled();
