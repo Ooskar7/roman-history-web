@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { camera, move } from "../utils/atlas/camera";
 
 const screenSize = window.matchMedia?.("(max-width: 820px)");
@@ -24,7 +24,7 @@ const arrows = { ArrowRight: [.35, .5], ArrowLeft: [.65, .5], ArrowUp: [.5, .65]
 export default function useMapZoom(frame) {
   const narrow = useSyncExternalStore(subscribe, () => Boolean(screenSize?.matches));
   const [current, setView] = useState(() => camera(narrow ? 2.6 : 1, narrow));
-  const view = move(current, narrow, 1);
+  const view = useMemo(() => move(current, narrow, 1), [current, narrow]);
   const pointers = useRef(new Map());
   const dragged = useRef(false);
 

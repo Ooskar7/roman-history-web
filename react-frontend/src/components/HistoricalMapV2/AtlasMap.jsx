@@ -35,7 +35,7 @@ function SeaLabel({ sea }) {
   return (
     <text
       transform={`translate(${sea.x + dx} ${sea.y + dy}) rotate(${angle})`}
-      fontSize={size}
+      style={{ fontSize: `calc(${size}px * var(--detail))` }}
       textAnchor="middle"
     >
       {lines.map((line, index) => (
@@ -62,37 +62,37 @@ const Geography = memo(function Geography({ map }) {
         <clipPath id="atlas-shore"><use href="#atlas-land" /></clipPath>
       </defs>
       <rect width={WIDTH} height={HEIGHT} fill="url(#atlas-ocean)" />
-      <g fill="none" strokeLinejoin="round" stroke="#e0e6bd">
+      <g className="atlas-coast" fill="none" strokeLinejoin="round" stroke="#e0e6bd">
         <use href="#atlas-land" strokeWidth="12" opacity=".16" />
         <use href="#atlas-land" strokeWidth="6" opacity=".38" />
         <use href="#atlas-land" fill="url(#atlas-paper)" stroke="#785535" strokeWidth="1.1" />
       </g>
-      <path d={graticule} fill="none" stroke="#624722" opacity=".28" strokeWidth=".8" strokeDasharray="3 4" />
+      <path vectorEffect="non-scaling-stroke" d={graticule} fill="none" stroke="#624722" opacity=".28" strokeWidth=".8" strokeDasharray="3 4" />
     </>
   );
 });
 
-const WaterAndLabels = memo(function WaterAndLabels({ map }) {
+const WaterAndLabels = memo(function WaterAndLabels({ map, labels }) {
   return (
     <>
-      <g fill="none" stroke="#427e89" strokeLinecap="round" strokeLinejoin="round">
+      <g className="atlas-waterways" pointerEvents="none" fill="none" stroke="#427e89" strokeLinecap="round" strokeLinejoin="round">
         <path d={map.rivers} clipPath="url(#atlas-shore)" strokeWidth="1.1" />
         <path d={map.lakes} fill="#7fb5ad" strokeWidth=".8" />
       </g>
-      <g className="atlas-labels">
+      {labels && <g className="atlas-labels">
         {map.seas.map((sea) => <SeaLabel key={sea.id} sea={sea} />)}
-      </g>
-
+      </g>}
     </>
   );
 });
 
-export default function AtlasMap({ map, state, pathFor, provinceLines, view }) {
-  const subject = state?.territories.length ? "Political map" : "Physical geography";
+const AtlasMap = memo(function AtlasMap({ map, state, pathFor, provinceLines, view, layers, selected }) {
+  const subject = layers.political && state?.territories.length ? "Political map" : "Physical geography";
   return (
     <svg
       className="atlas-map"
       viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
+      style={{ "--detail": Math.min(1, 2 / view.scale), "--phone-detail": Math.min(1, 4 / view.scale) }}
       role="img"
       aria-labelledby="atlas-title atlas-description"
     >
@@ -100,18 +100,23 @@ export default function AtlasMap({ map, state, pathFor, provinceLines, view }) {
       <desc id="atlas-description">
         The Mediterranean basin, from Ireland and the Iberian Peninsula to the
         Caspian Sea and Persia, with North Africa, the Nile and the Near East.
-        {state?.territories.length
+        {layers.political && state?.territories.length
           ? "Approximate historical territories on modern geography. See the political legend for control and relationships."
           : "The map shows modern coastlines, rivers and lakes without political borders."}
       </desc>
       <Geography map={map} />
-      {state?.territories.length > 0 && <PoliticalLayer state={state} pathFor={pathFor} />}
+      {layers.political && state?.territories.length > 0 && (
+        <PoliticalLayer state={state} pathFor={pathFor} labels={layers.labels}
+          regionId={selected?.kind === "region" ? selected.id : null} />
+      )}
       {provinceLines && (
         <path className="atlas-province-lines" d={provinceLines} clipPath="url(#atlas-shore)" />
       )}
-      <WaterAndLabels map={map} />
-      {state && <SettlementLayer cities={state.cities} />}
+      <WaterAndLabels map={map} labels={layers.labels} />
+      {state && <SettlementLayer cities={state.cities} layers={layers} selected={selected} />}
       {view.scale === 1 && <Compass />}
     </svg>
   );
-}
+});
+
+export default AtlasMap;

@@ -1,11 +1,14 @@
-function Territory({ territory, path }) {
+import { memo } from "react";
+
+function Territory({ territory, path, selected, labels }) {
   const { region, controller, controlType, relationships } = territory;
   const contested = controlType === "contested";
   const client = relationships.some((relation) => relation.kind === "client");
   const [x, y] = path.center;
   const label = region.mapLabel ?? territory.feature.properties.label;
   return (
-    <g data-region={region.id} data-controller={controller?.id}>
+    <g data-region={region.id} data-controller={controller?.id}
+      data-kind="region" data-id={region.id} data-selected={selected || undefined}>
       <path
         d={path.d}
         fill={contested ? "#5b7f95" : controller.color}
@@ -16,14 +19,15 @@ function Territory({ territory, path }) {
         strokeWidth="1.1"
       />
       {(client || contested) && <path d={path.d} fill="url(#atlas-hatch)" />}
-      {label && (
+      {selected && <path className="atlas-outline" d={path.d} />}
+      {labels && label && (
         <text x={x} y={y} className="atlas-region-label" textAnchor="middle">{label}</text>
       )}
     </g>
   );
 }
 
-export default function PoliticalLayer({ state, pathFor }) {
+const PoliticalLayer = memo(function PoliticalLayer({ state, pathFor, regionId, labels }) {
   return (
     <g clipPath="url(#atlas-shore)">
       <defs>
@@ -32,7 +36,8 @@ export default function PoliticalLayer({ state, pathFor }) {
         </pattern>
       </defs>
       {state.territories.map((territory) => (
-        <Territory key={territory.region.id} territory={territory} path={pathFor(territory.feature)} />
+        <Territory key={territory.region.id} selected={regionId === territory.region.id} labels={labels}
+          territory={territory} path={pathFor(territory.feature)} />
       ))}
       {state.campaigns.map((campaign) => (
         <path key={campaign.id} data-campaign={campaign.id} d={pathFor(campaign.feature).d}
@@ -40,4 +45,6 @@ export default function PoliticalLayer({ state, pathFor }) {
       ))}
     </g>
   );
-}
+});
+
+export default PoliticalLayer;

@@ -4,8 +4,13 @@ import { useLayoutEffect, useRef } from "react";
 // timeline in place so neither the playback clock nor the camera is remounted.
 export default function AtlasFullscreen({ expanded, exit, children }) {
   const root = useRef(null);
+  const restore = useRef(null);
   useLayoutEffect(() => {
-    if (!expanded) return;
+    if (!expanded) {
+      restore.current?.focus({ preventScroll: true });
+      restore.current = null;
+      return;
+    }
     const container = root.current;
     const trigger = container.querySelector(".atlas-expand");
     const overflow = document.body.style.overflow;
@@ -25,7 +30,7 @@ export default function AtlasFullscreen({ expanded, exit, children }) {
     return () => {
       for (const sibling of outside) sibling.inert = false;
       document.body.style.overflow = overflow;
-      trigger.focus({ preventScroll: true });
+      restore.current = trigger;
     };
   }, [expanded]);
 

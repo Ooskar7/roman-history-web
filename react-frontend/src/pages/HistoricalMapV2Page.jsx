@@ -9,6 +9,7 @@ import { AtlasPanel, Evidence } from "../components/HistoricalMapV2/AtlasPanel";
 import useAtlasResource from "../hooks/useAtlasResource";
 import { loadPhysicalMap } from "../utils/atlas/physicalMap";
 import { loadPoliticalMap, loadProvinceLines } from "../utils/atlas/politicalMap";
+import { inspect, initialLayers } from "../utils/atlas/inspection";
 import { resolveState } from "../utils/atlas/resolveState";
 import "../components/HistoricalMapV2/atlas.css";
 
@@ -28,7 +29,15 @@ export default function HistoricalMapV2Page() {
   const politics = useAtlasResource(loadPoliticalMap);
   const state = useMemo(() => politics.data && resolveState(politics.data.atlas, year), [politics.data, year]);
   const boundaries = useAtlasResource(loadProvinceLines);
-  const showDivisions = state?.year === 200;
+  const [layers, setLayers] = useState(initialLayers);
+  const [selection, setSelection] = useState(null);
+  const selected = useMemo(() => inspect(state, layers, selection), [state, layers, selection]);
+  if (selection && !selected) setSelection(null);
+  const showDivisions = layers.provinces && state?.year === 200;
+  function select(key) {
+    if (key) playback.pause();
+    setSelection(key);
+  }
   const credit = politics.data?.atlas.credit;
   const [expanded, setExpanded] = useState(false);
 
@@ -56,7 +65,8 @@ export default function HistoricalMapV2Page() {
           <div className="atlas-layout">
             <figure>
               {map ? (
-                <MapViewport map={map} state={state} pathFor={politics.data?.pathFor}
+                <MapViewport selected={selected} select={select} layers={layers} setLayers={setLayers}
+                  map={map} state={state} pathFor={politics.data?.pathFor}
                   provinceLines={showDivisions && boundaries.data} expanded={expanded}
                   toggleFullscreen={() => setExpanded(!expanded)} />
               ) : (
@@ -80,9 +90,9 @@ export default function HistoricalMapV2Page() {
                     </svg>
                     Rivers
                   </li>
-                  {state && <li><i className="atlas-key-city" />Settlement</li>}
-                  {state?.provinces.length > 0 && <li><i className="atlas-key-unit" />Province reference</li>}
-                  {state?.events.some((event) => event.site) && <li><i className="atlas-key-event" />Related site</li>}
+                  {layers.cities && state && <li><i className="atlas-key-city" />Settlement</li>}
+                  {layers.provinces && state?.provinces.length > 0 && <li><i className="atlas-key-unit" />Province reference</li>}
+                  {layers.events && state?.events.some((event) => event.site) && <li><i className="atlas-key-event" />Related site</li>}
                 </ul>
                 <span>
                   <a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/">Natural Earth</a>
@@ -111,7 +121,7 @@ export default function HistoricalMapV2Page() {
                 <button type="button" onClick={politics.retry}>Retry historical layer</button>
               </div>
             )}
-            {state && <AtlasPanel state={state} playback={playback} chronology={politics.data.atlas.events} />}
+            {state && <AtlasPanel selected={selected} select={select} layers={layers} state={state} playback={playback} chronology={politics.data.atlas.events} />}
           </div>
           {state && <Evidence state={state} />}
           <p className="atlas-note">
