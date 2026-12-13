@@ -44,22 +44,9 @@ function SeaLabel({ sea }) {
   );
 }
 
-const AtlasMap = memo(function AtlasMap({ map, state, paths }) {
+const Geography = memo(function Geography({ map }) {
   return (
-    <svg
-      className="atlas-map"
-      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-      role="img"
-      aria-labelledby="atlas-title atlas-description"
-    >
-      <title id="atlas-title">{state ? `Political map of the Roman world at the end of ${state.label}` : "Physical geography of the Roman world"}</title>
-      <desc id="atlas-description">
-        The Mediterranean basin, from Ireland and the Iberian Peninsula to the
-        Caspian Sea and Persia, with North Africa, the Nile and the Near East.
-        {state?.territories.length
-          ? "Approximate historical territories on modern geography. See the political legend for control and relationships."
-          : "The map shows modern coastlines, rivers and lakes without political borders."}
-      </desc>
+    <>
       <defs>
         <radialGradient id="atlas-ocean">
           <stop stopColor="#92c4b8" />
@@ -80,7 +67,13 @@ const AtlasMap = memo(function AtlasMap({ map, state, paths }) {
         <use href="#atlas-land" fill="url(#atlas-paper)" stroke="#785535" strokeWidth="1.1" />
       </g>
       <path d={graticule} fill="none" stroke="#624722" opacity=".28" strokeWidth=".8" strokeDasharray="3 4" />
-      {state && <PoliticalLayer state={state} paths={paths} />}
+    </>
+  );
+});
+
+const WaterAndLabels = memo(function WaterAndLabels({ map }) {
+  return (
+    <>
       <g fill="none" stroke="#427e89" strokeLinecap="round" strokeLinejoin="round">
         <path d={map.rivers} clipPath="url(#atlas-shore)" strokeWidth="1.1" />
         <path d={map.lakes} fill="#7fb5ad" strokeWidth=".8" />
@@ -89,6 +82,30 @@ const AtlasMap = memo(function AtlasMap({ map, state, paths }) {
         {map.seas.map((sea) => <SeaLabel key={sea.id} sea={sea} />)}
       </g>
       <Compass />
+    </>
+  );
+});
+
+const AtlasMap = memo(function AtlasMap({ map, state, paths }) {
+  const subject = state?.territories.length ? "Political map" : "Physical geography";
+  return (
+    <svg
+      className="atlas-map"
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      role="img"
+      aria-labelledby="atlas-title atlas-description"
+    >
+      <title id="atlas-title">{subject} of the Roman world{state && ` at the end of ${state.label}`}</title>
+      <desc id="atlas-description">
+        The Mediterranean basin, from Ireland and the Iberian Peninsula to the
+        Caspian Sea and Persia, with North Africa, the Nile and the Near East.
+        {state?.territories.length
+          ? "Approximate historical territories on modern geography. See the political legend for control and relationships."
+          : "The map shows modern coastlines, rivers and lakes without political borders."}
+      </desc>
+      <Geography map={map} />
+      {state?.territories.length > 0 && <PoliticalLayer state={state} paths={paths} />}
+      <WaterAndLabels map={map} />
     </svg>
   );
 });

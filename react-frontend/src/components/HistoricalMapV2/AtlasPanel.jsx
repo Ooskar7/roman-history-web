@@ -1,4 +1,5 @@
-import { formatYear } from "../../utils/atlas/years";
+import { featuredYears, milestones } from "../../data/atlas/milestones";
+import { formatYear, yearToIndex } from "../../utils/atlas/years";
 import { politicalRelease } from "../../utils/atlas/politicalMap";
 
 const relationLabels = {
@@ -29,7 +30,23 @@ function TerritoryKey({ territory }) {
   );
 }
 
-export function AtlasPanel({ state }) {
+function CoverageGap({ state, seek }) {
+  const milestone = milestones.find((mark) => mark.index === yearToIndex(state.year));
+  return (
+    <>
+      {milestone && <h2>{milestone.title}</h2>}
+      <p>No reviewed territorial coverage for {state.label}.</p>
+      <h3>Explore mapped years</h3>
+      <div className="atlas-mapped-years">
+        {featuredYears.map((year) => (
+          <button type="button" key={year} onClick={() => seek(yearToIndex(year))}>{formatYear(year)}</button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+export function AtlasPanel({ state, seek }) {
   const { label, territories, gaps, events } = state;
   return (
     <aside className="atlas-panel" aria-label="Historical context">
@@ -40,7 +57,7 @@ export function AtlasPanel({ state }) {
           <p>{summary}</p>
         </div>
       ))}
-      {!territories.length && <p>No reviewed territorial coverage for {label}.</p>}
+      {!territories.length && <CoverageGap state={state} seek={seek} />}
       {territories.length > 0 && (
         <>
           <h3>Territorial control</h3>
@@ -49,8 +66,8 @@ export function AtlasPanel({ state }) {
           </ul>
         </>
       )}
-      {gaps.length > 0 && <p>Unassigned areas include {gaps.map((gap) => gap.region.name).join(", ")}.</p>}
-      <p className="atlas-caution">Borders are approximate. Unshaded land falls outside the mapped evidence.</p>
+      {territories.length > 0 && gaps.length > 0 && <p>Unassigned areas include {gaps.map((gap) => gap.region.name).join(", ")}.</p>}
+      {territories.length > 0 && <p className="atlas-caution">Borders are approximate. Unshaded land falls outside the mapped evidence.</p>}
     </aside>
   );
 }

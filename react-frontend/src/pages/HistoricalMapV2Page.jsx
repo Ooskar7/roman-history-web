@@ -1,6 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
+import usePlayback from "../hooks/usePlayback";
+import Timeline from "../components/HistoricalMapV2/Timeline";
 import AtlasMap from "../components/HistoricalMapV2/AtlasMap";
 import { AtlasPanel, Evidence } from "../components/HistoricalMapV2/AtlasPanel";
 import useAtlasResource from "../hooks/useAtlasResource";
@@ -18,7 +20,9 @@ function AtlasTitle() {
   );
 }
 
-export default function HistoricalMapV2Page({ year = -30 }) {
+export default function HistoricalMapV2Page() {
+  const playback = usePlayback();
+  const { year } = playback;
   const { status, data: map, retry } = useAtlasResource(loadPhysicalMap);
   const politics = useAtlasResource(loadPoliticalMap);
   const state = useMemo(() => politics.data && resolveState(politics.data.atlas, year), [politics.data, year]);
@@ -49,11 +53,16 @@ export default function HistoricalMapV2Page({ year = -30 }) {
           </Link>
         </nav>
 
+        <Timeline playback={playback} />
+
         <div className="atlas-layout">
           <figure>
             {map && (
               <div className="atlas-mobile">
-                <span>{state && <strong>{state.label} · </strong>}{fit ? "Full extent" : "Scroll sideways"}</span>
+                <span>
+                  {state && <strong>{state.label} · </strong>}
+                  {state?.territories.length === 0 ? "No mapped borders" : fit ? "Full extent" : "Scroll sideways"}
+                </span>
                 <button type="button" onClick={() => setFit(!fit)}>
                   {fit ? "Show detail" : "Fit map"}
                 </button>
@@ -104,7 +113,7 @@ export default function HistoricalMapV2Page({ year = -30 }) {
               <button type="button" onClick={politics.retry}>Retry historical layer</button>
             </div>
           )}
-          {state && <AtlasPanel state={state} />}
+          {state && <AtlasPanel state={state} seek={playback.seek} />}
         </div>
         {state && <Evidence state={state} />}
         <p className="atlas-note">
