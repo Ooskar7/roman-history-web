@@ -1,8 +1,8 @@
 # Historical Political Map V2 — development plan
 
-**Phase 2 · 13 December 2026 · Physical map proof of concept complete**
+**Phase 3 · 13 December 2026 · Political engine and first historical pilot complete**
 
-Base commit `65c21f1` on `develop`. Local branch `feature/historical-map-v2`. The initial investigation below describes the pre-V2 checkout. See the [Phase 2 results](#phase-2-results) for the implemented scope. No deployment.
+Base commit `65c21f1` on `develop`. Local branch `feature/historical-map-v2`. The initial investigation below describes the pre-V2 checkout. See the [physical map](#phase-2-results) and [political pilot](#phase-3-results) for the implemented scope. No deployment.
 
 ## Decision and feasibility
 
@@ -10,7 +10,7 @@ Build a separate, lazy-loaded `/historical-map-v2` page. Use React for state and
 
 All **1,230 years** can be selectable. The evidence supports a much smaller number of distinct political reconstructions. For example, a single Cliopatria Republic record spans 500–338 BC, across several expected changes. Its Roman Kingdom series begins in 750 BC. Even a detailed source for a conquest may establish a change of government without locating the frontier. Show dated evidence, explicitly bounded reconstructions and unknowns side by side. Do not tween borders, extend isolated snapshots indefinitely or turn V1 artwork into geometry.
 
-**Next decision** — review the physical map at `/historical-map-v2` and decide whether to start Phase 3. No political reconstruction or annual timeline has been implemented.
+**Next decision** — review the 30 BC pilot at `/historical-map-v2` and decide whether to begin Phase 4. Public year controls and playback are deferred.
 
 [Baseline](#baseline-on-the-existing-checkout) · [Datasets](#2-dataset-investigation) · [Architecture](#3-architecture-decisions) · [Data model](#4-data-contracts-and-chronology) · [Rendering](#5-geography-ingestion-and-presentation) · [Testing](#6-verification-and-historical-checks) · [Roadmap](#7-implementation-roadmap) · [Contributing](#8-contributor-workflow-and-remaining-risks)
 
@@ -258,12 +258,31 @@ Run `npm run dev` in `react-frontend` and open `/historical-map-v2`. The route i
 - **Checks** — existing Node scripts, seven new [Vitest tests](../react-frontend/tests/atlas/), ESLint, production build and three Maven tests passed. Chrome checked the physical map at both widths, mobile fit and detail modes, HTTP 503 recovery, V1 navigation, all ten V1 stages, lightbox and Escape, and the original home and V1 backgrounds. No real mobile hardware, live deployment, historical accuracy validation or full article regression suite was exercised.
 - **Review thresholds** — remeasure before accepting changes that increase the physical asset beyond 200 kB gzip, the initial V2 JS chunk beyond 16 kB gzip, or typical parse-to-mount time above 100 ms under the same local setup. Investigate any atlas request on unrelated routes. Set separate interaction budgets when dated overlays exist.
 
-### Phase 3 — political resolver and first evidence
+### Phase 3 — political resolver and first evidence · complete
 
 - **Files and dependencies** — `utils/atlas/{years,intervals,resolveState,validate}.js`, sources, entities, regions, control and relationships, political layer, legend, panel, ingestion and tests. Depends on Phase 2 and approved rights for each input.
 - **Work** — pilot a small cited change such as 31/30 BC Egypt using reviewed Cliopatria geometries and independent evidence. If the geometry cannot support the claim, publish its uncertainty and select another verified change for the renderer test. Include a second polity and an explicit gap. Use test-selected years before adding public timeline controls.
 - **Checks and acceptance** — verify source IDs, split or reused shapes, version lookup, gaps, conflict rejection, determinism and exact transition tests. Review overlays against physical geography and supporting sources. Require one defensible change with inspectable provenance, no fabricated fills and unchanged base paths.
 - **Limits and rollback** — sparse pilot only. Revert overlay and manifest to the Phase 2 base.
+
+#### Phase 3 results
+
+The default preview is **year-end 30 BC**. The page accepts a test-selected signed year. No public timeline, playback, URL changes, provinces, cities or new API calls were introduced. See the [source review and rebuild procedure](../react-frontend/scripts/atlas/README.md#political-pilot) and [dated evidence](../react-frontend/src/data/atlas/political.json).
+
+| Region | 31 BC | 30–28 BC | Limits |
+| --- | --- | --- | --- |
+| Egypt | Ptolemaic rule | Direct Roman rule | Stable approximate core. Independently dated annexation overrides the source label. |
+| Wider Roman territory | Partial western frame | Larger Roman frame | The civil war grouping changes. Newly colored land cannot be equated with conquests. |
+| Judea | Herod, client of Rome | Same relationship | A long-range reconstruction cannot show individual grants. |
+| Nabataea | Nabataean Kingdom | Same polity | Approximate margins. |
+
+Each row covers four selected years out of 1,230. The previous and following years (32 and 27 BC) are explicit regression checks for gaps. There are five geometry versions, six control records, one client relationship and two dated events. Only the two Roman geometries have a positive-area overlap, and their validity intervals are disjoint. No unreviewed dates are filled. All non-pilot lands stay neutral. This is an editorial reconstruction without independent specialist certification.
+
+[Year conversion and resolution](../react-frontend/src/utils/atlas/) use adjacent indices for 1 BC and 1 AD and validate half-open intervals. Each lookup drives the SVG, accessible legend, event and evidence panel. Loaders cache projected paths and retry failed layers separately. [Tests](../react-frontend/tests/atlas/) verify all year round trips, exact transitions, disputed and unknown fixtures, citations and reference integrity, spatial and temporal conflict rejection, independent control and client ties, deterministic seeking, unchanged SVG land and V1 regression.
+
+Two political builds produced identical SHA-256 values. Vite produced 46.11 kB of lazy V2 JavaScript (17.26 gzip), 7.46 kB of V2 CSS (2.25 gzip) and a 42,937-byte political asset (10,693 bytes with local gzip). The V2 JS chunk exceeded the 16 kB review threshold by 1.26 kB with the resolver, evidence catalog and panel. Main JS stayed at 146.61 kB gzip. No additional dependency. Before broadening coverage, measure moving the larger catalog out of the route chunk.
+
+Chrome 158 against the local production preview reached the second animation frame after the Egypt path appeared in approximately 565 ms at 1440 × 1000 and 497 ms at emulated 390 × 844. These are single samples. The test-selected 31 BC view and the default 30 BC view had identical base land and Egypt path strings and different wider Roman outlines. Checked evidence disclosure, mobile fit/detail, political HTTP 503 recovery with the physical layer still visible, all V1 stages, lightbox dismissal and no atlas requests on home. Existing Node scripts, 26 Vitest tests, ESLint, production build and three Maven tests passed. No device lab, deployed host or exhaustive historical review.
 
 ### Phase 4 — annual navigation and playback
 
